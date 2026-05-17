@@ -1,0 +1,33 @@
+/**
+ * Global CSS Reset and Base Styles
+ * You Don't Know You — Application
+ */
+
+/* Global reset and base configuration */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global reset and base configuration */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #0F1020;
+  /* Matches shared.css --gradient-bottom */
+}
+
+/* Code elements styling */
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}

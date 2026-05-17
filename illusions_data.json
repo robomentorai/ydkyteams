@@ -1,0 +1,483 @@
+{
+  "illusions": [
+    {
+      "name": "Spinning Dancer",
+      "path": "/images/spinning-dancer.gif",
+      "question": "Which way?",
+      "weight": 1.0,
+      "options": [
+        {
+          "text": "Clockwise",
+          "implication": "right-brain",
+          "score": 20,
+          "potential_traits": [
+            "creative",
+            "intuitive",
+            "imaginative"
+          ]
+        },
+        {
+          "text": "Counter-clockwise",
+          "implication": "left-brain",
+          "score": 20,
+          "potential_traits": [
+            "analytical",
+            "logical",
+            "structured"
+          ]
+        },
+        {
+          "text": "Both directions",
+          "implication": "balanced",
+          "score": 10,
+          "potential_traits": [
+            "flexible",
+            "adaptive"
+          ]
+        },
+        {
+          "text": "Can't tell",
+          "implication": "neutral",
+          "score": 0,
+          "potential_traits": [
+            "neutral"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rubin Vase",
+      "path": "/images/rubin-vase.png",
+      "question": "Which do you see?",
+      "weight": 1.2,
+      "options": [
+        {
+          "text": "A vase",
+          "implication": "left-brain",
+          "score": 24,
+          "potential_traits": [
+            "object-focused",
+            "detail-oriented"
+          ]
+        },
+        {
+          "text": "Two faces",
+          "implication": "right-brain",
+          "score": 24,
+          "potential_traits": [
+            "relational",
+            "contextual thinker"
+          ]
+        },
+        {
+          "text": "Something else",
+          "implication": "right-brain",
+          "score": 24,
+          "potential_traits": [
+            "creative",
+            "original"
+          ]
+        },
+        {
+          "text": "Alternates / both",
+          "implication": "balanced",
+          "score": 12,
+          "potential_traits": [
+            "open-minded"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shepard Tables",
+      "path": "/images/shepard-tables.jpg",
+      "question": "Which is longer?",
+      "weight": 1.5,
+      "options": [
+        {
+          "text": "Left table",
+          "implication": "left-brain",
+          "score": 30,
+          "potential_traits": [
+            "comparative",
+            "precise"
+          ]
+        },
+        {
+          "text": "Right table",
+          "implication": "left-brain",
+          "score": 30,
+          "potential_traits": [
+            "evaluative",
+            "rational"
+          ]
+        },
+        {
+          "text": "They're the same",
+          "implication": "right-brain",
+          "score": 30,
+          "potential_traits": [
+            "pattern-aware",
+            "holistic"
+          ]
+        },
+        {
+          "text": "Can't decide",
+          "implication": "balanced",
+          "score": 15,
+          "potential_traits": [
+            "observant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Müller-Lyer Illusion",
+      "path": "/images/muller-lyer.png",
+      "question": "Which line longer?",
+      "weight": 1.1,
+      "options": [
+        {
+          "text": "Top line",
+          "implication": "left-brain",
+          "score": 22,
+          "potential_traits": [
+            "logical",
+            "analytical"
+          ]
+        },
+        {
+          "text": "Bottom line",
+          "implication": "left-brain",
+          "score": 22,
+          "potential_traits": [
+            "comparative",
+            "linear thinker"
+          ]
+        },
+        {
+          "text": "They're equal",
+          "implication": "right-brain",
+          "score": 22,
+          "potential_traits": [
+            "intuitive",
+            "pattern-based"
+          ]
+        },
+        {
+          "text": "Unsure",
+          "implication": "balanced",
+          "score": 11,
+          "potential_traits": [
+            "cautious"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jastrow Illusion",
+      "path": "/images/jastrow-illusion.jpg",
+      "question": "Which looks bigger?",
+      "weight": 1.0,
+      "options": [
+        {
+          "text": "Top shape",
+          "implication": "left-brain",
+          "score": 20,
+          "potential_traits": [
+            "analytical",
+            "comparison-based"
+          ]
+        },
+        {
+          "text": "Bottom shape",
+          "implication": "left-brain",
+          "score": 20,
+          "potential_traits": [
+            "evaluative",
+            "data-driven"
+          ]
+        },
+        {
+          "text": "They look same",
+          "implication": "right-brain",
+          "score": 20,
+          "potential_traits": [
+            "perceptive",
+            "holistic"
+          ]
+        },
+        {
+          "text": "Not sure",
+          "implication": "balanced",
+          "score": 10,
+          "potential_traits": [
+            "neutral"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fraser Spiral Illusion",
+      "path": "/images/fraser-spiral.png",
+      "question": "What do you see?",
+      "weight": 0.9,
+      "options": [
+        {
+          "text": "A spiral",
+          "implication": "right-brain",
+          "score": 18,
+          "potential_traits": [
+            "holistic",
+            "gestalt thinker"
+          ]
+        },
+        {
+          "text": "Concentric circles",
+          "implication": "left-brain",
+          "score": 18,
+          "potential_traits": [
+            "precise",
+            "analytical"
+          ]
+        },
+        {
+          "text": "Something else",
+          "implication": "right-brain",
+          "score": 18,
+          "potential_traits": [
+            "creative",
+            "abstract"
+          ]
+        },
+        {
+          "text": "Unsure",
+          "implication": "balanced",
+          "score": 9,
+          "potential_traits": [
+            "adaptive"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Café Wall Illusion",
+      "path": "/images/cafe-wall.png",
+      "question": "Lines are…",
+      "weight": 1.3,
+      "options": [
+        {
+          "text": "Slanted",
+          "implication": "right-brain",
+          "score": 26,
+          "potential_traits": [
+            "pattern-sensitive",
+            "visual"
+          ]
+        },
+        {
+          "text": "Straight",
+          "implication": "left-brain",
+          "score": 26,
+          "potential_traits": [
+            "rational",
+            "detail-oriented"
+          ]
+        },
+        {
+          "text": "Curling",
+          "implication": "right-brain",
+          "score": 26,
+          "potential_traits": [
+            "imaginative",
+            "intuitive"
+          ]
+        },
+        {
+          "text": "Don't know",
+          "implication": "neutral",
+          "score": 0,
+          "potential_traits": [
+            "neutral"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lilac Chaser",
+      "path": "/images/lilac-chaser.gif",
+      "question": "Stare at the center cross. What do you see?",
+      "weight": 1.0,
+      "options": [
+        {
+          "text": "A green dot moving",
+          "implication": "right-brain",
+          "score": 20,
+          "potential_traits": [
+            "dynamic thinker",
+            "visual",
+            "imaginative"
+          ]
+        },
+        {
+          "text": "Pink dots cycling/moving",
+          "implication": "right-brain",
+          "score": 20,
+          "potential_traits": [
+            "pattern-sensitive",
+            "perceptive"
+          ]
+        },
+        {
+          "text": "Pink dots disappearing",
+          "implication": "left-brain",
+          "score": 20,
+          "potential_traits": [
+            "observant",
+            "detail-focused"
+          ]
+        },
+        {
+          "text": "Just pink dots",
+          "implication": "left-brain",
+          "score": 20,
+          "potential_traits": [
+            "grounded",
+            "analytical"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Old Woman or Young Woman",
+      "path": "/images/old-young-woman.png",
+      "question": "What did you see first?",
+      "weight": 0.7,
+      "options": [
+        {
+          "text": "Old woman",
+          "implication": "right-brain",
+          "score": 14,
+          "potential_traits": [
+            "contextual",
+            "abstract thinker"
+          ]
+        },
+        {
+          "text": "Young woman",
+          "implication": "right-brain",
+          "score": 14,
+          "potential_traits": [
+            "perceptive",
+            "creative"
+          ]
+        },
+        {
+          "text": "Something else",
+          "implication": "right-brain",
+          "score": 14,
+          "potential_traits": [
+            "inventive",
+            "non-traditional"
+          ]
+        },
+        {
+          "text": "Can't tell",
+          "implication": "neutral",
+          "score": 0,
+          "potential_traits": [
+            "neutral"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rotating Snakes",
+      "path": "/images/rotsnak3.gif",
+      "question": "Does this image move?",
+      "weight": 1.1,
+      "options": [
+        {
+          "text": "Yes, it's rotating!",
+          "implication": "right-brain",
+          "score": 22,
+          "potential_traits": [
+            "visual",
+            "pattern-sensitive",
+            "imaginative"
+          ]
+        },
+        {
+          "text": "Slight movement",
+          "implication": "right-brain",
+          "score": 22,
+          "potential_traits": [
+            "perceptive",
+            "subtle thinker"
+          ]
+        },
+        {
+          "text": "No, it's still",
+          "implication": "left-brain",
+          "score": 22,
+          "potential_traits": [
+            "literal",
+            "grounded",
+            "analytical"
+          ]
+        },
+        {
+          "text": "Can't tell",
+          "implication": "balanced",
+          "score": 11,
+          "potential_traits": [
+            "observant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Penrose Triangle",
+      "path": "/images/penrose-triangle.png",
+      "question": "Which is it?",
+      "weight": 1.0,
+      "options": [
+        {
+          "text": "A normal shape",
+          "implication": "left-brain",
+          "score": 20,
+          "potential_traits": [
+            "realistic",
+            "logical"
+          ]
+        },
+        {
+          "text": "An impossible object",
+          "implication": "right-brain",
+          "score": 20,
+          "potential_traits": [
+            "abstract",
+            "conceptual"
+          ]
+        },
+        {
+          "text": "Something else",
+          "implication": "right-brain",
+          "score": 20,
+          "potential_traits": [
+            "creative",
+            "original"
+          ]
+        },
+        {
+          "text": "Don't know",
+          "implication": "neutral",
+          "score": 0,
+          "potential_traits": [
+            "neutral"
+          ]
+        }
+      ]
+    }
+  ]
+}

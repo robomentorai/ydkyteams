@@ -1,0 +1,154 @@
+/**
+ * Shared Component Styles and Design System
+ * You Don't Know You — Application
+ */
+
+/* ===== DESIGN SYSTEM COLOR VARIABLES ===== */
+:root {
+  /* Background gradients */
+  --gradient-top: #2E003E;
+  --gradient-bottom: #0F1020;
+  
+  /* Primary brand colors */
+  --primary-purple: #a855f7;
+  --secondary-pink: #ec4899;
+  --accent-blue: #3b82f6;
+  --accent-teal: #14b8a6;
+  
+  /* Base colors and transparencies */
+  --white: #ffffff;
+  --white-transparent: rgba(255, 255, 255, 0.1);
+  --white-semi: rgba(255, 255, 255, 0.6);
+  --black-overlay: rgba(0, 0, 0, 0.3);
+}
+
+/* ===== LAYOUT AND BACKGROUND STYLES ===== */
+
+/* Base application background gradient */
+.base-background {
+  background: linear-gradient(180deg, var(--gradient-top) 0%, var(--gradient-bottom) 100%);
+  min-height: 100vh;
+  color: var(--white);
+}
+
+/* ===== GLASSMORPHISM DESIGN COMPONENTS ===== */
+
+/* Primary glass card effect for major UI elements */
+.glass-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--white-transparent);
+  border-radius: 20px;
+}
+
+/* Lighter glass card for subtle UI elements */
+.glass-card-light {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+}
+
+/* ===== INTERACTIVE BUTTON COMPONENTS ===== */
+
+/* Primary action button with gradient background */
+.primary-button {
+  background: linear-gradient(135deg, var(--primary-purple), var(--secondary-pink));
+  border: none;
+  border-radius: 25px;
+  color: var(--white);
+  padding: 1rem 2.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 8px 25px rgba(168, 85, 247, 0.3);
+}
+
+/* Primary button hover effects */
+.primary-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 35px rgba(168, 85, 247, 0.4);
+  background: linear-gradient(135deg, #9333ea, #db2777);
+}
+
+/* ===== DECORATIVE UI ELEMENTS ===== */
+
+/* Circular node elements for visual design */
+.node-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Blue variant node circle */
+.node-circle.blue {
+  background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);
+}
+
+/* Purple variant node circle */
+.node-circle.purple {
+  background: linear-gradient(135deg, var(--primary-purple), #7c3aed);
+}
+
+/* Node label text styling */
+.node-label {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+/* ===== LAYOUT FOOTER ===== */
+
+/* Application footer branding */
+.footer-brand {
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+  opacity: 0.6;
+  color: var(--white);
+}
+
+/* ===== RESPONSIVE DESIGN BREAKPOINTS ===== */
+
+/* Tablet and medium screen adjustments */
+@media (max-width: 768px) {
+  .primary-button {
+    padding: 0.9rem 2rem;
+    font-size: 1rem;
+  }
+  
+  .node-circle {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* Mobile and small screen adjustments */
+@media (max-width: 480px) {
+  .primary-button {
+    padding: 0.8rem 1.5rem;
+    font-size: 0.95rem;
+  }
+  
+  .node-circle {
+    width: 45px;
+    height: 45px;
+  }
+  
+  .footer-brand {
+    font-size: 0.8rem;
+    padding: 0.75rem;
+  }
+}

@@ -1,0 +1,437 @@
+{
+  "title": "Complete Personality Card System Schema - All 60 Design Variants",
+  "description": "Master schema covering all possible combinations: 3 card types × 5 personas × 4 age groups = 60 unique designs",
+  "version": "1.0.0",
+  "design_matrix": {
+    "total_variants": 60,
+    "calculation": "3 card types × 5 personas each × 4 age groups = 60",
+    "breakdown": {
+      "personality_card": 20,
+      "character_card": 20,
+      "growth_card": 20
+    }
+  },
+  "age_groups": {
+    "kids": {
+      "age_range": "6-12",
+      "applies_to_all_cards": true,
+      "visual_style": {
+        "font_family": "Comic Sans MS, Fredoka, sans-serif",
+        "font_size": "larger",
+        "border_radius": "more rounded",
+        "colors": "brighter, more playful",
+        "language": "simple, encouraging"
+      }
+    },
+    "teens": {
+      "age_range": "13-17",
+      "applies_to_all_cards": true,
+      "visual_style": {
+        "font_family": "Quicksand, Poppins, sans-serif",
+        "font_size": "medium",
+        "border_radius": "rounded",
+        "colors": "modern, trendy",
+        "language": "friendly, motivational"
+      }
+    },
+    "youngAdults": {
+      "age_range": "18-35",
+      "applies_to_all_cards": true,
+      "visual_style": {
+        "font_family": "Inter, Roboto, sans-serif",
+        "font_size": "standard",
+        "border_radius": "moderately rounded",
+        "colors": "professional, balanced",
+        "language": "mature, informative"
+      }
+    },
+    "mature": {
+      "age_range": "36+",
+      "applies_to_all_cards": true,
+      "visual_style": {
+        "font_family": "Georgia, Merriweather, serif",
+        "font_size": "comfortable",
+        "border_radius": "subtle",
+        "colors": "sophisticated, refined",
+        "language": "respectful, dignified"
+      }
+    }
+  },
+  "card_type_1_personality": {
+    "description": "Brain & Personality Analysis Card",
+    "total_variants": 20,
+    "personas": {
+      "analyst": {
+        "name": "The Analyst",
+        "color_primary": "#2563eb",
+        "color_secondary": "#1e40af",
+        "icon": "🧠",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "empath": {
+        "name": "The Empath",
+        "color_primary": "#ec4899",
+        "color_secondary": "#db2777",
+        "icon": "❤️",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "visionary": {
+        "name": "The Visionary",
+        "color_primary": "#8b5cf6",
+        "color_secondary": "#7c3aed",
+        "icon": "✨",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "guardian": {
+        "name": "The Guardian",
+        "color_primary": "#059669",
+        "color_secondary": "#047857",
+        "icon": "🛡️",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "explorer": {
+        "name": "The Explorer",
+        "color_primary": "#f59e0b",
+        "color_secondary": "#d97706",
+        "icon": "🧭",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      }
+    },
+    "required_fields": {
+      "id": "string",
+      "name": "string",
+      "age": "number (6-99)",
+      "ageGroup": "kids | teens | youngAdults | mature",
+      "persona": "analyst | empath | visionary | guardian | explorer",
+      "cardType": "personality",
+      "brainBalance": {
+        "leftPercent": "number (0-100)",
+        "rightPercent": "number (0-100)",
+        "leftLabel": "string",
+        "rightLabel": "string"
+      },
+      "oneLiner": "string (5-10 words)",
+      "thinkingStyle": "object",
+      "coreStrengths": "array (4-6 items)",
+      "coreWeaknesses": "array (3-5 items)",
+      "emotionalStyle": "object",
+      "socialStyle": "object",
+      "keyInsights": "array (2-3 items)"
+    }
+  },
+  "card_type_2_character": {
+    "description": "Character & Strengths/Weaknesses Card",
+    "total_variants": 20,
+    "personas": {
+      "highEnergyExtrovert": {
+        "name": "High Energy Extrovert",
+        "color_primary": "#ef4444",
+        "color_secondary": "#dc2626",
+        "icon": "⚡",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "balancedAmbivert": {
+        "name": "Balanced Ambivert",
+        "color_primary": "#06b6d4",
+        "color_secondary": "#0891b2",
+        "icon": "⚖️",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "reflectiveIntrovert": {
+        "name": "Reflective Introvert",
+        "color_primary": "#6366f1",
+        "color_secondary": "#4f46e5",
+        "icon": "🌙",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "dynamicCreative": {
+        "name": "Dynamic Creative",
+        "color_primary": "#a855f7",
+        "color_secondary": "#9333ea",
+        "icon": "🎨",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "steadyReliable": {
+        "name": "Steady Reliable",
+        "color_primary": "#14b8a6",
+        "color_secondary": "#0d9488",
+        "icon": "🏔️",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      }
+    },
+    "required_fields": {
+      "id": "string",
+      "name": "string",
+      "age": "number (6-99)",
+      "ageGroup": "kids | teens | youngAdults | mature",
+      "persona": "highEnergyExtrovert | balancedAmbivert | reflectiveIntrovert | dynamicCreative | steadyReliable",
+      "cardType": "character",
+      "energyProfile": {
+        "level": "high | medium | low",
+        "consistency": "stable | variable",
+        "rechargeMethod": "string"
+      },
+      "characterTraits": "array (5-7 items)",
+      "topStrengths": "array (3-5 items)",
+      "topWeaknesses": "array (3-5 items)",
+      "patterns": {
+        "decisionMaking": "string",
+        "conflictStyle": "string",
+        "workStyle": "string",
+        "stressIndicators": "array (2-3 items)"
+      },
+      "lifeBalance": {
+        "workLifeBalance": "number (0-100)",
+        "socialBattery": "high | medium | low",
+        "adaptability": "number (0-100)"
+      },
+      "characterSummary": "string (15-20 words)"
+    }
+  },
+  "card_type_3_growth": {
+    "description": "Growth & Self-Improvement / Parenting Card",
+    "total_variants": 20,
+    "personas": {
+      "thinker": {
+        "name": "The Thinker",
+        "color_primary": "#0ea5e9",
+        "color_secondary": "#0284c7",
+        "icon": "💭",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "creator": {
+        "name": "The Creator",
+        "color_primary": "#f97316",
+        "color_secondary": "#ea580c",
+        "icon": "🎨",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "leader": {
+        "name": "The Leader",
+        "color_primary": "#dc2626",
+        "color_secondary": "#b91c1c",
+        "icon": "👑",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "helper": {
+        "name": "The Helper",
+        "color_primary": "#10b981",
+        "color_secondary": "#059669",
+        "icon": "🤝",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      },
+      "doer": {
+        "name": "The Doer",
+        "color_primary": "#64748b",
+        "color_secondary": "#475569",
+        "icon": "🔧",
+        "age_variants": [
+          "kids",
+          "teens",
+          "youngAdults",
+          "mature"
+        ],
+        "variant_count": 4
+      }
+    },
+    "required_fields": {
+      "id": "string",
+      "name": "string",
+      "age": "number (6-99)",
+      "ageGroup": "kids | teens | youngAdults | mature",
+      "persona": "thinker | creator | leader | helper | doer",
+      "cardType": "growth",
+      "mode": "parenting (age 6-12) | self-improvement (age 13+)",
+      "careerAlignment": {
+        "bestFitAreas": "array (2-4 items)",
+        "specificRoles": "array (3-5 items)",
+        "workEnvironment": "string",
+        "motivators": "array (2-3 items)"
+      },
+      "growthOpportunities": "array (3-5 items)",
+      "parentingAdvice": "object (if mode=parenting)",
+      "selfImprovementPlan": "object (if mode=self-improvement)",
+      "strengthsToLeverage": "array (2-3 items)",
+      "potentialObstacles": "array (2-3 items)",
+      "motivation": "object"
+    }
+  },
+  "all_60_variants_list": [
+    "PERSONALITY CARDS (20 variants):",
+    "1. Analyst + Kids (6-12)",
+    "2. Analyst + Teens (13-17)",
+    "3. Analyst + Young Adults (18-35)",
+    "4. Analyst + Mature (36+)",
+    "5. Empath + Kids (6-12)",
+    "6. Empath + Teens (13-17)",
+    "7. Empath + Young Adults (18-35)",
+    "8. Empath + Mature (36+)",
+    "9. Visionary + Kids (6-12)",
+    "10. Visionary + Teens (13-17)",
+    "11. Visionary + Young Adults (18-35)",
+    "12. Visionary + Mature (36+)",
+    "13. Guardian + Kids (6-12)",
+    "14. Guardian + Teens (13-17)",
+    "15. Guardian + Young Adults (18-35)",
+    "16. Guardian + Mature (36+)",
+    "17. Explorer + Kids (6-12)",
+    "18. Explorer + Teens (13-17)",
+    "19. Explorer + Young Adults (18-35)",
+    "20. Explorer + Mature (36+)",
+    "",
+    "CHARACTER CARDS (20 variants):",
+    "21. High Energy Extrovert + Kids (6-12)",
+    "22. High Energy Extrovert + Teens (13-17)",
+    "23. High Energy Extrovert + Young Adults (18-35)",
+    "24. High Energy Extrovert + Mature (36+)",
+    "25. Balanced Ambivert + Kids (6-12)",
+    "26. Balanced Ambivert + Teens (13-17)",
+    "27. Balanced Ambivert + Young Adults (18-35)",
+    "28. Balanced Ambivert + Mature (36+)",
+    "29. Reflective Introvert + Kids (6-12)",
+    "30. Reflective Introvert + Teens (13-17)",
+    "31. Reflective Introvert + Young Adults (18-35)",
+    "32. Reflective Introvert + Mature (36+)",
+    "33. Dynamic Creative + Kids (6-12)",
+    "34. Dynamic Creative + Teens (13-17)",
+    "35. Dynamic Creative + Young Adults (18-35)",
+    "36. Dynamic Creative + Mature (36+)",
+    "37. Steady Reliable + Kids (6-12)",
+    "38. Steady Reliable + Teens (13-17)",
+    "39. Steady Reliable + Young Adults (18-35)",
+    "40. Steady Reliable + Mature (36+)",
+    "",
+    "GROWTH CARDS (20 variants):",
+    "41. Thinker + Kids (6-12) [Parenting Mode]",
+    "42. Thinker + Teens (13-17) [Self-Improvement]",
+    "43. Thinker + Young Adults (18-35) [Self-Improvement]",
+    "44. Thinker + Mature (36+) [Self-Improvement]",
+    "45. Creator + Kids (6-12) [Parenting Mode]",
+    "46. Creator + Teens (13-17) [Self-Improvement]",
+    "47. Creator + Young Adults (18-35) [Self-Improvement]",
+    "48. Creator + Mature (36+) [Self-Improvement]",
+    "49. Leader + Kids (6-12) [Parenting Mode]",
+    "50. Leader + Teens (13-17) [Self-Improvement]",
+    "51. Leader + Young Adults (18-35) [Self-Improvement]",
+    "52. Leader + Mature (36+) [Self-Improvement]",
+    "53. Helper + Kids (6-12) [Parenting Mode]",
+    "54. Helper + Teens (13-17) [Self-Improvement]",
+    "55. Helper + Young Adults (18-35) [Self-Improvement]",
+    "56. Helper + Mature (36+) [Self-Improvement]",
+    "57. Doer + Kids (6-12) [Parenting Mode]",
+    "58. Doer + Teens (13-17) [Self-Improvement]",
+    "59. Doer + Young Adults (18-35) [Self-Improvement]",
+    "60. Doer + Mature (36+) [Self-Improvement]"
+  ],
+  "usage_guide": {
+    "how_it_works": "The system automatically applies the correct theme based on TWO parameters: age (determines visual style) and persona (determines colors/content)",
+    "example_1": {
+      "description": "Same person, same persona, different age = different visual style",
+      "data": {
+        "age": 10,
+        "ageGroup": "kids",
+        "persona": "analyst"
+      },
+      "result": "Analyst theme with kids visual style (playful fonts, bright colors)"
+    },
+    "example_2": {
+      "description": "Same age group, different persona = different colors/icon",
+      "data": {
+        "age": 28,
+        "ageGroup": "youngAdults",
+        "persona": "empath"
+      },
+      "result": "Empath theme (pink colors) with young adult visual style (professional fonts)"
+    },
+    "api_integration": {
+      "step_1": "Your AI analyzes handwriting and determines: age, persona type",
+      "step_2": "System automatically selects: ageGroup based on age",
+      "step_3": "Component renders with: persona colors + age-appropriate style",
+      "step_4": "Result: One of 60 possible unique designs"
+    }
+  }
+}

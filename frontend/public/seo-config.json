@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "You Don't Know You",
+    "title": "You Don't Know You — What Your Handwriting Reveals",
+    "description": "Your handwriting reveals what you won't admit. AI-powered personality analysis in 2 minutes. Discover your hidden traits, love compatibility, and career strengths.",
+    "url": "https://youdontknowyou.com",
+    "author": "YouDontKnowYou",
+    "keywords": [
+      "handwriting analysis",
+      "personality test",
+      "AI personality",
+      "self discovery",
+      "handwriting traits",
+      "cognitive assessment",
+      "brain type",
+      "you dont know you",
+      "free personality test",
+      "handwriting personality",
+      "hidden traits",
+      "love compatibility",
+      "career strengths"
+    ]
+  },
+  "social": {
+    "twitter": "@youdontknowyou",
+    "facebook": "youdontknowyou.com",
+    "linkedin": "youdontknowyou"
+  },
+  "analytics": {
+    "google_analytics": "G-XXXXXXXXXX",
+    "google_tag_manager": "GTM-XXXXXXX",
+    "facebook_pixel": "XXXXXXXXXXXXXXXXX",
+    "microsoft_clarity": "XXXXXXXXX"
+  },
+  "verification": {
+    "google": "your-google-verification-code",
+    "bing": "your-bing-verification-code"
+  }
+}

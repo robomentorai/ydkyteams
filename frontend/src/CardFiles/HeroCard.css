@@ -1,0 +1,351 @@
+/* =============================================================================
+   HeroCard — Premium Dark Shareable Card
+   Designed to be screenshot-ready for Instagram Stories / WhatsApp
+============================================================================= */
+
+.hero-card {
+  position: relative;
+  width: 100%;
+  max-width: 448px;
+  margin: 0 auto;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(165deg, #1e1b4b 0%, #13102d 40%, #090914 100%);
+  box-shadow:
+    0 0 40px rgba(139, 92, 246, 0.15),
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-family: 'Inter', 'SF Pro Display', -apple-system, sans-serif;
+}
+
+/* Subtle animated gradient border */
+.hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  padding: 1.5px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.5), rgba(236, 72, 153, 0.3), rgba(59, 130, 246, 0.5));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Decorative glow orbs */
+.hero-card-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 24px;
+}
+
+.hero-card-glow::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%);
+  filter: blur(20px);
+}
+
+.hero-card-glow::after {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: -30px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, transparent 70%);
+  filter: blur(20px);
+}
+
+/* Inner content container */
+.hero-card-inner {
+  position: relative;
+  z-index: 1;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Header: Persona Icon + Name + Archetype ── */
+.hero-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-persona-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  flex-shrink: 0;
+}
+
+.hero-name-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin: 0;
+  line-height: 1.2;
+  background: linear-gradient(135deg, #fff 30%, rgba(200, 200, 255, 0.8));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-archetype {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 4px;
+  opacity: 0.7;
+}
+
+/* ── One-liner tagline ── */
+.hero-tagline {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.75);
+  padding: 0 8px;
+  line-height: 1.4;
+}
+
+/* ── Brain Balance Section ── */
+.hero-brain-section {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hero-brain-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.hero-brain-side {
+  text-align: center;
+}
+
+.hero-brain-percent {
+  font-size: 24px;
+  font-weight: 800;
+  display: block;
+  line-height: 1;
+}
+
+.hero-brain-percent.left {
+  color: #60a5fa;
+}
+
+.hero-brain-percent.right {
+  color: #f472b6;
+}
+
+.hero-brain-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.5;
+  margin-top: 4px;
+  display: block;
+}
+
+.hero-brain-divider {
+  font-size: 18px;
+  opacity: 0.3;
+}
+
+.hero-brain-bar {
+  height: 6px;
+  border-radius: 3px;
+  display: flex;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hero-brain-bar-left {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+  border-radius: 3px 0 0 3px;
+  transition: width 1s ease-out;
+}
+
+.hero-brain-bar-right {
+  height: 100%;
+  background: linear-gradient(90deg, #ec4899, #f472b6);
+  border-radius: 0 3px 3px 0;
+  transition: width 1s ease-out;
+}
+
+/* ── Top Strengths ── */
+.hero-strengths {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hero-strengths-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  opacity: 0.4;
+  margin-bottom: 2px;
+}
+
+.hero-strength-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-strength-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 500;
+  transition: transform 0.2s;
+}
+
+.hero-strength-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.hero-strength-label {
+  opacity: 0.85;
+}
+
+/* ── Your Superpower ── */
+.hero-superpower {
+  text-align: center;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(236, 72, 153, 0.08));
+  border: 1px solid rgba(139, 92, 246, 0.15);
+}
+
+.hero-superpower-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0.5;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.hero-superpower-value {
+  font-size: 17px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #c084fc, #f472b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.3;
+}
+
+/* ── Hero Insight (Replaces CTA) ── */
+.hero-insight {
+  text-align: center;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  margin-top: 4px;
+}
+
+.hero-insight::before {
+  content: '💡';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 16px;
+  background: #16213e; /* matches gradient average */
+  padding: 0 8px;
+  border-radius: 50%;
+}
+
+.hero-insight-text {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+  font-style: italic;
+}
+
+/* ── Footer / Watermark ── */
+.hero-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hero-watermark {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  opacity: 0.35;
+}
+
+.hero-watermark-icon {
+  font-size: 14px;
+  opacity: 0.35;
+}
+
+/* ── Responsive ── */
+@media (max-width: 420px) {
+  .hero-card-inner {
+    padding: 24px 20px;
+    gap: 16px;
+  }
+  
+  .hero-name {
+    font-size: 20px;
+  }
+  
+  .hero-brain-percent {
+    font-size: 20px;
+  }
+  
+  .hero-strength-pill {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}

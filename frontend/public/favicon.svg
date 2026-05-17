@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Sleek premium dark gradient background -->
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a0b2e" />
+      <stop offset="100%" stop-color="#0f071f" />
+    </linearGradient>
+
+    <!-- Glowing accent color for the text -->
+    <linearGradient id="textGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#d8b4fe" />
+    </linearGradient>
+
+    <!-- Outer glowing ring around the logo -->
+    <linearGradient id="ringGlow" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a855f7" />
+      <stop offset="50%" stop-color="#ec4899" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background base with soft rounded corners -->
+  <rect width="512" height="512" rx="140" fill="url(#bg)" />
+
+  <!-- Premium ring border -->
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="transparent" stroke="url(#ringGlow)" stroke-width="12" />
+
+  <!-- Crisp YDKY Monogram -->
+  <text x="50%" y="54%" font-family="Inter, -apple-system, sans-serif" font-weight="900" font-size="160" fill="url(#textGlow)" text-anchor="middle" dominant-baseline="middle" letter-spacing="-0.05em">
+    YDKY
+  </text>
+</svg>

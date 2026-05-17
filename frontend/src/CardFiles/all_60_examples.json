@@ -1,0 +1,328 @@
+{
+  "title": "All 60 Design Variants - Example JSON Data",
+  "description": "Complete example data for every possible combination",
+  "total_examples": 60,
+  
+  "PERSONALITY_CARDS": {
+    "total": 20,
+    
+    "analyst_kids": {
+      "variant_id": 1,
+      "persona": "analyst",
+      "ageGroup": "kids",
+      "theme_colors": { "primary": "#2563eb", "secondary": "#1e40af" },
+      "example_data": {
+        "id": "user-001",
+        "name": "Emma",
+        "age": 10,
+        "ageGroup": "kids",
+        "persona": "analyst",
+        "avatar": "👧",
+        "cardType": "personality",
+        "brainBalance": { "leftPercent": 70, "rightPercent": 30, "leftLabel": "Logical Thinking", "rightLabel": "Creative Ideas" },
+        "oneLiner": "Smart thinker who loves solving puzzles",
+        "thinkingStyle": { "primary": "Visual learner", "secondary": "Likes patterns", "approach": "Step-by-step" },
+        "coreStrengths": [
+          { "icon": "🧩", "label": "Great at puzzles" },
+          { "icon": "📚", "label": "Loves reading" },
+          { "icon": "🎯", "label": "Focused learner" }
+        ],
+        "coreWeaknesses": [
+          { "icon": "⏱️", "label": "Thinks too long" },
+          { "icon": "🗣️", "label": "Shy in class" }
+        ],
+        "emotionalStyle": { "primaryTrait": "Calm and thoughtful", "responsePattern": "Thinks before acting", "stressResponse": "Needs quiet time" },
+        "socialStyle": { "preference": "introvert", "communication": "Asks good questions", "relationships": "Few close friends" },
+        "keyInsights": ["Loves learning", "Needs time to think", "Very organized"]
+      }
+    },
+    
+    "analyst_teens": {
+      "variant_id": 2,
+      "persona": "analyst",
+      "ageGroup": "teens",
+      "theme_colors": { "primary": "#2563eb", "secondary": "#1e40af" },
+      "example_data": {
+        "id": "user-002",
+        "name": "Jordan",
+        "age": 15,
+        "ageGroup": "teens",
+        "persona": "analyst",
+        "avatar": "🧑",
+        "cardType": "personality",
+        "brainBalance": { "leftPercent": 65, "rightPercent": 35, "leftLabel": "Analytical Mind", "rightLabel": "Creative Thinking" },
+        "oneLiner": "Strategic thinker with analytical approach",
+        "thinkingStyle": { "primary": "Logical reasoning", "secondary": "Data-driven", "approach": "Systematic analysis" },
+        "coreStrengths": [
+          { "icon": "🎯", "label": "Strategic planning" },
+          { "icon": "📊", "label": "Data analysis" },
+          { "icon": "🧠", "label": "Critical thinking" },
+          { "icon": "📚", "label": "Academic excellence" }
+        ],
+        "coreWeaknesses": [
+          { "icon": "⏱️", "label": "Over-analyzes decisions" },
+          { "icon": "🗣️", "label": "Struggles with group work" },
+          { "icon": "😓", "label": "Perfectionist stress" }
+        ],
+        "emotionalStyle": { "primaryTrait": "Composed and rational", "responsePattern": "Logical before emotional", "stressResponse": "Withdraws to think" },
+        "socialStyle": { "preference": "introvert", "communication": "Clear and direct", "relationships": "Quality over quantity" },
+        "keyInsights": ["Natural problem-solver", "Loves learning", "Prefers structure"]
+      }
+    },
+
+    "analyst_youngAdults": {
+      "variant_id": 3,
+      "persona": "analyst",
+      "ageGroup": "youngAdults",
+      "theme_colors": { "primary": "#2563eb", "secondary": "#1e40af" },
+      "example_data": {
+        "id": "user-003",
+        "name": "Alex",
+        "age": 28,
+        "ageGroup": "youngAdults",
+        "persona": "analyst",
+        "avatar": "👨‍💼",
+        "cardType": "personality",
+        "brainBalance": { "leftPercent": 65, "rightPercent": 35, "leftLabel": "Logical Analysis", "rightLabel": "Creative Insight" },
+        "oneLiner": "Strategic thinker with analytical depth",
+        "thinkingStyle": { "primary": "Visual learner", "secondary": "Learns by doing", "approach": "Detail-oriented" },
+        "coreStrengths": [
+          { "icon": "🎯", "label": "Strategic planning", "description": "Excel at long-term planning" },
+          { "icon": "📊", "label": "Data analysis", "description": "Strong analytical skills" },
+          { "icon": "🧩", "label": "Problem-solving", "description": "Complex issue resolution" },
+          { "icon": "📚", "label": "Quick learner", "description": "Rapid knowledge absorption" }
+        ],
+        "coreWeaknesses": [
+          { "icon": "⏱️", "label": "Overthinks decisions", "description": "Analysis paralysis tendency" },
+          { "icon": "🗣️", "label": "Reserved in groups", "description": "Social hesitation" },
+          { "icon": "😓", "label": "Perfectionist tendencies", "description": "Sets very high standards" }
+        ],
+        "emotionalStyle": { "primaryTrait": "Calm and measured", "responsePattern": "Thinks before reacting", "stressResponse": "Needs alone time" },
+        "socialStyle": { "preference": "introvert", "communication": "Clear and direct", "relationships": "Few deep connections" },
+        "keyInsights": ["Natural analyst", "Systematic approach", "Detail-focused"],
+        "confidenceScore": 87
+      }
+    },
+
+    "analyst_mature": {
+      "variant_id": 4,
+      "persona": "analyst",
+      "ageGroup": "mature",
+      "theme_colors": { "primary": "#2563eb", "secondary": "#1e40af" },
+      "example_data": {
+        "id": "user-004",
+        "name": "Robert",
+        "age": 52,
+        "ageGroup": "mature",
+        "persona": "analyst",
+        "avatar": "👨",
+        "cardType": "personality",
+        "brainBalance": { "leftPercent": 68, "rightPercent": 32, "leftLabel": "Logical Reasoning", "rightLabel": "Intuitive Insights" },
+        "oneLiner": "Seasoned analytical mind with wisdom",
+        "thinkingStyle": { "primary": "Systematic analysis", "secondary": "Pattern recognition", "approach": "Evidence-based decisions" },
+        "coreStrengths": [
+          { "icon": "🎯", "label": "Strategic foresight", "description": "Decades of experience in planning" },
+          { "icon": "📊", "label": "Deep analysis", "description": "Comprehensive analytical capability" },
+          { "icon": "🧩", "label": "Complex problem-solving", "description": "Tackles multifaceted challenges" },
+          { "icon": "📚", "label": "Continuous learner", "description": "Lifelong knowledge pursuit" },
+          { "icon": "🎓", "label": "Mentorship", "description": "Guides others effectively" }
+        ],
+        "coreWeaknesses": [
+          { "icon": "⏱️", "label": "Over-deliberation", "description": "Takes time to decide" },
+          { "icon": "🔄", "label": "Resistant to rapid change", "description": "Prefers measured transitions" },
+          { "icon": "😓", "label": "High standards", "description": "Expects excellence from self and others" }
+        ],
+        "emotionalStyle": { "primaryTrait": "Composed and reflective", "responsePattern": "Measured emotional responses", "stressResponse": "Seeks solitude for clarity" },
+        "socialStyle": { "preference": "introvert", "communication": "Articulate and precise", "relationships": "Selective and meaningful" },
+        "keyInsights": ["Experienced analyst", "Wisdom-driven decisions", "Balanced perspective"],
+        "confidenceScore": 92
+      }
+    },
+
+    "NOTE_REMAINING_VARIANTS": "Similar structure for empath (4 variants), visionary (4 variants), guardian (4 variants), explorer (4 variants) = 20 total personality cards"
+  },
+
+  "CHARACTER_CARDS": {
+    "total": 20,
+    
+    "highEnergyExtrovert_kids": {
+      "variant_id": 21,
+      "persona": "highEnergyExtrovert",
+      "ageGroup": "kids",
+      "theme_colors": { "primary": "#ef4444", "secondary": "#dc2626" },
+      "example_data": {
+        "id": "user-021",
+        "name": "Max",
+        "age": 9,
+        "ageGroup": "kids",
+        "persona": "highEnergyExtrovert",
+        "avatar": "👦",
+        "cardType": "character",
+        "energyProfile": { "level": "high", "consistency": "variable", "rechargeMethod": "Playing with friends" },
+        "characterTraits": [
+          { "category": "strength", "icon": "⚡", "trait": "Super energetic", "manifestation": "Always ready to play", "impact": "positive" },
+          { "category": "strength", "icon": "😊", "trait": "Friendly", "manifestation": "Makes friends easily", "impact": "positive" }
+        ],
+        "topStrengths": [
+          { "rank": 1, "strength": "Outgoing", "icon": "🎉", "example": "Talks to everyone", "developmentLevel": "strong" },
+          { "rank": 2, "strength": "Fun-loving", "icon": "😄", "example": "Brings joy to activities", "developmentLevel": "strong" }
+        ],
+        "topWeaknesses": [
+          { "rank": 1, "weakness": "Easily distracted", "icon": "🤔", "impact": "Hard to focus on homework", "improvementTip": "Break tasks into smaller steps" }
+        ],
+        "patterns": { "decisionMaking": "Quick and spontaneous", "conflictStyle": "Talks it out", "workStyle": "Works better with others", "stressIndicators": ["Gets louder", "More active"] },
+        "lifeBalance": { "workLifeBalance": 45, "socialBattery": "high", "adaptability": 85 },
+        "characterSummary": "Energetic kid who loves being around people and having fun"
+      }
+    },
+
+    "highEnergyExtrovert_teens": {
+      "variant_id": 22,
+      "persona": "highEnergyExtrovert",
+      "ageGroup": "teens",
+      "theme_colors": { "primary": "#ef4444", "secondary": "#dc2626" },
+      "example_data": {
+        "id": "user-022",
+        "name": "Maya",
+        "age": 16,
+        "ageGroup": "teens",
+        "persona": "highEnergyExtrovert",
+        "avatar": "👧",
+        "cardType": "character",
+        "energyProfile": { "level": "high", "consistency": "stable", "rechargeMethod": "Social gatherings" },
+        "characterTraits": [
+          { "category": "strength", "icon": "⚡", "trait": "Dynamic", "manifestation": "Always on the go", "impact": "positive" },
+          { "category": "strength", "icon": "😊", "trait": "Charismatic", "manifestation": "Natural leader in groups", "impact": "positive" }
+        ],
+        "topStrengths": [
+          { "rank": 1, "strength": "Social confidence", "icon": "🎤", "example": "Speaks up in class", "developmentLevel": "exceptional" },
+          { "rank": 2, "strength": "Enthusiastic", "icon": "🌟", "example": "Motivates team members", "developmentLevel": "strong" }
+        ],
+        "topWeaknesses": [
+          { "rank": 1, "weakness": "Impulsive decisions", "icon": "🤯", "impact": "Acts without thinking", "improvementTip": "Take 5 minutes before big choices" }
+        ],
+        "patterns": { "decisionMaking": "Fast and action-oriented", "conflictStyle": "Direct communication", "workStyle": "Thrives in groups", "stressIndicators": ["Talks more", "Seeks company"] },
+        "lifeBalance": { "workLifeBalance": 50, "socialBattery": "high", "adaptability": 80 },
+        "characterSummary": "Energetic teen who thrives on social interaction and new experiences"
+      }
+    },
+
+    "NOTE_REMAINING_CHARACTER_VARIANTS": "Similar structure for balancedAmbivert (4 variants), reflectiveIntrovert (4 variants), dynamicCreative (4 variants), steadyReliable (4 variants) = 20 total character cards"
+  },
+
+  "GROWTH_CARDS": {
+    "total": 20,
+    
+    "thinker_kids_parenting": {
+      "variant_id": 41,
+      "persona": "thinker",
+      "ageGroup": "kids",
+      "mode": "parenting",
+      "theme_colors": { "primary": "#0ea5e9", "secondary": "#0284c7" },
+      "example_data": {
+        "id": "user-041",
+        "name": "Sophie",
+        "age": 8,
+        "ageGroup": "kids",
+        "persona": "thinker",
+        "avatar": "👧",
+        "cardType": "growth",
+        "mode": "parenting",
+        "careerAlignment": { "bestFitAreas": ["Science", "Math", "Puzzles"], "specificRoles": ["Scientist", "Engineer", "Researcher"], "workEnvironment": "Structured learning", "motivators": ["Solving problems", "Learning new things"] },
+        "growthOpportunities": [
+          { "area": "Math skills", "currentLevel": "advanced", "priority": "high", "actionSteps": ["Join math club", "Daily practice"], "timeline": "Ongoing" }
+        ],
+        "parentingAdvice": {
+          "doMoreOf": [
+            "Give time to think before answering",
+            "Provide puzzles and brain games",
+            "Encourage curiosity with explanations",
+            "Praise effort in problem-solving"
+          ],
+          "avoid": [
+            "Rushing their thought process",
+            "Too much social pressure",
+            "Interrupting their focus time"
+          ],
+          "encouragement": ["Celebrate their questions", "Support independent thinking"],
+          "watchFor": ["Overthinking small decisions", "Frustration with fast-paced activities"],
+          "ageSpecificTips": ["Let them explain their thinking", "Provide quiet study space"]
+        },
+        "strengthsToLeverage": [
+          { "strength": "Logical thinking", "howToUse": "Encourage STEM activities", "potentialImpact": "Future academic success" }
+        ],
+        "potentialObstacles": [
+          { "obstacle": "Social anxiety", "likelihood": "medium", "solution": "Small group activities first", "preventionTip": "Build confidence gradually" }
+        ],
+        "motivation": { "personalizedMessage": "Sophie is a natural thinker who will excel with patience and encouragement", "celebrationMoments": ["When solving hard problems", "Asking great questions"] }
+      }
+    },
+
+    "thinker_teens_selfimprovement": {
+      "variant_id": 42,
+      "persona": "thinker",
+      "ageGroup": "teens",
+      "mode": "self-improvement",
+      "theme_colors": { "primary": "#0ea5e9", "secondary": "#0284c7" },
+      "example_data": {
+        "id": "user-042",
+        "name": "Ethan",
+        "age": 17,
+        "ageGroup": "teens",
+        "persona": "thinker",
+        "avatar": "👨",
+        "cardType": "growth",
+        "mode": "self-improvement",
+        "careerAlignment": { "bestFitAreas": ["STEM", "Research", "Technology"], "specificRoles": ["Software Engineer", "Data Analyst", "Scientist"], "workEnvironment": "Analytical with clear goals", "motivators": ["Problem-solving", "Innovation", "Learning"] },
+        "growthOpportunities": [
+          { "area": "Leadership skills", "currentLevel": "beginner", "priority": "high", "actionSteps": ["Join debate team", "Lead study groups", "Mentor younger students"], "timeline": "1 year" },
+          { "area": "Communication", "currentLevel": "intermediate", "priority": "medium", "actionSteps": ["Practice presentations", "Join clubs"], "timeline": "6 months" }
+        ],
+        "selfImprovementPlan": {
+          "dailyHabits": ["Morning problem-solving exercise", "Read 30 minutes", "Reflect on learnings"],
+          "weeklyGoals": ["Complete one challenging project", "Connect with mentor"],
+          "monthlyMilestones": ["Learn new coding skill", "Present to class"],
+          "resourcesNeeded": ["Online courses", "Books on leadership", "Study group"],
+          "accountabilityTips": ["Weekly progress journal", "Share goals with friend", "Monthly self-review"]
+        },
+        "strengthsToLeverage": [
+          { "strength": "Analytical mind", "howToUse": "Excel in STEM subjects", "potentialImpact": "Top college acceptance" }
+        ],
+        "potentialObstacles": [
+          { "obstacle": "Overthinking", "likelihood": "high", "solution": "Set decision time limits", "preventionTip": "Use 80/20 rule" }
+        ],
+        "motivation": { "personalizedMessage": "Your analytical mind is your superpower—use it to create amazing things", "celebrationMoments": ["Each problem solved", "New skill mastered"] },
+        "successMetrics": { "measurementAreas": ["Academic performance", "Project completion", "Skill development"], "checkInFrequency": "weekly", "progressIndicators": ["Better grades", "More confidence", "Positive feedback"] }
+      }
+    },
+
+    "NOTE_REMAINING_GROWTH_VARIANTS": "Similar structure for creator (4 variants), leader (4 variants), helper (4 variants), doer (4 variants) = 20 total growth cards"
+  },
+
+  "QUICK_REFERENCE_MATRIX": {
+    "how_to_use": "Pick age + persona to get your variant",
+    "personality_card_combinations": {
+      "analyst": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"],
+      "empath": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"],
+      "visionary": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"],
+      "guardian": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"],
+      "explorer": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"]
+    },
+    "character_card_combinations": {
+      "highEnergyExtrovert": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"],
+      "balancedAmbivert": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"],
+      "reflectiveIntrovert": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"],
+      "dynamicCreative": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"],
+      "steadyReliable": ["kids_6-12", "teens_13-17", "youngAdults_18-35", "mature_36+"]
+    },
+    "growth_card_combinations": {
+      "thinker": ["kids_6-12_parenting", "teens_13-17_self", "youngAdults_18-35_self", "mature_36+_self"],
+      "creator": ["kids_6-12_parenting", "teens_13-17_self", "youngAdults_18-35_self", "mature_36+_self"],
+      "leader": ["kids_6-12_parenting", "teens_13-17_self", "youngAdults_18-35_self", "mature_36+_self"],
+      "helper": ["kids_6-12_parenting", "teens_13-17_self", "youngAdults_18-35_self", "mature_36+_self"],
+      "doer": ["kids_6-12_parenting", "teens_13-17_self", "youngAdults_18-35_self", "mature_36+_self"]
+    }
+  },
+
+  "TOTAL_COUNT": "60 unique design variants (20 personality + 20 character + 20 growth)"
+}

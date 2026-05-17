@@ -1,0 +1,14 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://youdontknowyou.com/sitemap.xml
+
+# Allow search engines to crawl all content except API endpoints
+Disallow: /api/
+Disallow: /admin/
+Disallow: /private/
+
+# Crawl delay to be respectful
+Crawl-delay: 1

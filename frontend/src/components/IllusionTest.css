@@ -1,0 +1,1642 @@
+/* Import shared styles */
+@import '../styles/shared.css';
+
+/* Mid-Game Hook Overlay */
+.hook-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.hook-content {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  animation: float 3s ease-in-out infinite, scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.hook-emoji {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.hook-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+
+.illusion-test {
+  padding: 4rem 0.75rem 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100dvh;
+  /* Use dynamic viewport height for single-screen layout */
+  max-height: 100dvh;
+  overflow: hidden;
+  /* Prevent scrolling */
+  /* Ensure the background is rich and deep */
+  background: radial-gradient(circle at top center, #4c1d95 0%, #2E003E 40%, #0F1020 100%);
+  /* Safe area for mobile notches */
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Minimalist Progress Bar - Floating at top */
+.progress-section {
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: center;
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+  /* Don't shrink the progress bar */
+  /* Animation 1: Fade Down on Load*/
+  animation: fadeDown 0.8s ease-out;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #a855f7, #ec4899);
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.6);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 99px;
+}
+
+/* 
+   CONTENT WRAPPER 
+   Completely transparent and borderless for that "floating" feel.
+*/
+.illusion-content {
+  background: transparent;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1;
+  /* Grow to fill available space */
+  min-height: 0;
+  /* Allow shrinking below content size */
+  justify-content: flex-start;
+  /* Stack items from top, no space-between */
+  gap: 0.5rem;
+  /* Controlled gap between elements */
+  overflow: hidden;
+}
+
+/* 
+   TYPOGRAPHY 
+   Large, modern, and engaging.
+*/
+.illusion-title {
+  color: white;
+  font-size: clamp(1.25rem, 4.5vw, 2rem);
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+  /* Don't shrink the title */
+  /* Cyan to Purple gradient for "Cyber" feel */
+  background: linear-gradient(135deg, #ffffff 0%, #a5f3fc 50%, #e9d5ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+
+  /* Animation 2: Scale Up slightly */
+  animation: scaleUpFade 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.illusion-instruction {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+/* 
+   IMAGE CONTAINER - " THE PORTAL"
+   The centerpiece. Adds a glowing aura behind the image.
+*/
+.illusion-image-container {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  flex: 1;
+  /* Allow growing to fill available space */
+  min-height: 0;
+  /* Allow shrinking */
+
+  /* The Card Surface - DARK GLASS UPGRADE */
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  /* Tech Border */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top-color: rgba(255, 255, 255, 0.2);
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+
+  border-radius: 20px;
+  padding: 0.75rem;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: min(360px, 48vh);
+  /* Constrain by both width and height */
+  max-height: 48vh;
+  /* Ensure it doesn't take too much vertical space */
+  z-index: 2;
+
+  /* Deep Shadow */
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+
+  /* Animation 3: Float Up Entrance */
+  animation: floatUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: center center;
+}
+
+/* The Glowing Aura behind the image */
+.illusion-image-container::before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  right: 10%;
+  bottom: 10%;
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  filter: blur(50px);
+  opacity: 0.6;
+  z-index: -1;
+  border-radius: 50%;
+  animation: pulse-glow 4s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-glow {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: scale(1.1);
+    opacity: 0.7;
+  }
+}
+
+.illusion-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  /* Ensure cleanly rendered edges */
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+}
+
+/* 
+   CONTROLS 
+   Futuristic, haptic-looking buttons.
+*/
+.question-section {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+  /* Don't shrink the button section */
+  padding-bottom: 0.5rem;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* 2x2 Grid */
+  gap: 0.4rem;
+  width: 100%;
+  max-width: 280px;
+  /* Match image width */
+}
+
+/* Staggered entrance for buttons */
+.options-grid>*:nth-child(1) {
+  animation: slideInUp 0.5s ease-out 0.2s backwards;
+}
+
+.options-grid>*:nth-child(2) {
+  animation: slideInUp 0.5s ease-out 0.3s backwards;
+}
+
+.options-grid>*:nth-child(3) {
+  animation: slideInUp 0.5s ease-out 0.4s backwards;
+}
+
+.options-grid>*:nth-child(4) {
+  animation: slideInUp 0.5s ease-out 0.5s backwards;
+}
+
+
+.option-card {
+  position: relative;
+  /* Glassmorphism base */
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  /* Tech Border */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  /* Slightly sharper */
+
+  padding: 0.6rem 0.5rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Faster for snappy feel */
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Hover State - "Light Up" */
+.option-card:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(168, 85, 247, 0.6);
+  /* Primary Purple hint */
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.2),
+    0 0 15px rgba(168, 85, 247, 0.3);
+  /* Soft purple glow */
+  color: white;
+}
+
+/* Active/Selected State - Full Bloom Confirmation */
+.option-card:active:not(:disabled) {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
+  /* Bright flash */
+  border-color: #fff;
+}
+
+/* Add a subtle shine effect on hover */
+.option-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Dim sibling when one is selected (focus effect) */
+.options-grid:has(.option-card.selected) .option-card:not(.selected) {
+  opacity: 0.3;
+  filter: blur(2px);
+  transform: scale(0.95);
+}
+
+.option-card:hover::after {
+  opacity: 1;
+}
+
+.option-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.loading-fallback {
+  text-align: center;
+  padding: 4rem;
+}
+
+.loading-fallback .illusion-title {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 1.5rem;
+}
+
+/* 
+   ANIMATIONS DEFINITIONS
+*/
+
+/* Progress Bar "Head" Glint/Pulse */
+.progress-fill {
+  position: relative;
+  /* Ensure we can position the pseudo-element */
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  width: 12px;
+  height: 12px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.8), 0 0 20px 5px rgba(236, 72, 153, 0.6);
+  animation: pulseHead 2s infinite;
+}
+
+@keyframes pulseHead {
+  0% {
+    box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.8), 0 0 20px 5px rgba(236, 72, 153, 0.6);
+    transform: translate(50%, -50%) scale(1);
+  }
+
+  50% {
+    box-shadow: 0 0 15px 4px rgba(255, 255, 255, 0.9), 0 0 30px 10px rgba(236, 72, 153, 0.8);
+    transform: translate(50%, -50%) scale(1.2);
+  }
+
+  100% {
+    box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.8), 0 0 20px 5px rgba(236, 72, 153, 0.6);
+    transform: translate(50%, -50%) scale(1);
+  }
+}
+
+/* 
+   GLITCH EFFECT FOR TITLE 
+   Uses data-text attribute to create RGB split layers
+*/
+.illusion-title {
+  position: relative;
+  /* Ensure existing styles are kept */
+  animation: scaleUpFade 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), glitch-skew 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.illusion-title::before,
+.illusion-title::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at top center, #4c1d95 0%, #2E003E 40%, #0F1020 100%);
+  /* Match main BG to hide original text if needed, or transparent if blending */
+  background: inherit;
+  /* Actually for text glitch, we usually just want the text itself. 
+     Since background is clipped to text in main class, we need to replicate that or simplify.
+     Simplest "Tech" way involves text-shadow or mix-blend-mode.
+  */
+  background: none;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: white;
+  /* Fallback */
+  opacity: 0.8;
+}
+
+.illusion-title::before {
+  left: 2px;
+  text-shadow: -2px 0 #ff00c1;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim 2.5s infinite linear alternate-reverse;
+  display: none;
+  /* Only show on entrance if desired, or keep specific keyframe for entrance */
+}
+
+/* 
+   Re-implementing a cleaner "Tech Shift" instead of chaotic constant glitch.
+   This runs ONCE on enter.
+*/
+.illusion-title::before,
+.illusion-title::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0.8;
+  display: block;
+}
+
+.illusion-title::before {
+  color: #0ff;
+  z-index: -1;
+  animation: glitch-shift-1 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.illusion-title::after {
+  color: #f0f;
+  z-index: -2;
+  animation: glitch-shift-2 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+
+/* Image Container Tech Entrance */
+.illusion-image-container {
+  /* Add chromatic aberration pop on entrance */
+  animation: floatUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), chromatic-pop 0.6s ease-out;
+}
+
+@keyframes chromatic-pop {
+  0% {
+    filter: drop-shadow(4px 0 0 #f0f) drop-shadow(-4px 0 0 #0ff);
+    opacity: 0;
+  }
+
+  50% {
+    filter: drop-shadow(2px 0 0 #f0f) drop-shadow(-2px 0 0 #0ff);
+    opacity: 0.8;
+  }
+
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+    opacity: 1;
+  }
+}
+
+
+/* 
+   ANIMATIONS DEFINITIONS
+*/
+
+@keyframes glitch-skew {
+  0% {
+    transform: skew(0deg);
+  }
+
+  20% {
+    transform: skew(-10deg);
+  }
+
+  40% {
+    transform: skew(10deg);
+  }
+
+  60% {
+    transform: skew(-5deg);
+  }
+
+  80% {
+    transform: skew(5deg);
+  }
+
+  100% {
+    transform: skew(0deg);
+  }
+}
+
+@keyframes glitch-shift-1 {
+  0% {
+    clip-path: inset(20% 0 80% 0);
+    transform: translate(-4px, 2px);
+  }
+
+  20% {
+    clip-path: inset(60% 0 10% 0);
+    transform: translate(4px, -2px);
+  }
+
+  40% {
+    clip-path: inset(40% 0 50% 0);
+    transform: translate(-4px, 2px);
+  }
+
+  60% {
+    clip-path: inset(80% 0 5% 0);
+    transform: translate(4px, -2px);
+  }
+
+  80% {
+    clip-path: inset(10% 0 70% 0);
+    transform: translate(-2px, 2px);
+  }
+
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+
+  /* Fade out separate layer */
+}
+
+@keyframes glitch-shift-2 {
+  0% {
+    clip-path: inset(80% 0 5% 0);
+    transform: translate(4px, -2px);
+  }
+
+  20% {
+    clip-path: inset(10% 0 70% 0);
+    transform: translate(-4px, 2px);
+  }
+
+  40% {
+    clip-path: inset(50% 0 20% 0);
+    transform: translate(4px, -2px);
+  }
+
+  60% {
+    clip-path: inset(0 0 80% 0);
+    transform: translate(-4px, 2px);
+  }
+
+  80% {
+    clip-path: inset(60% 0 20% 0);
+    transform: translate(2px, -2px);
+  }
+
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes scaleUpFade {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bloomPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7);
+  }
+
+  70% {
+    box-shadow: 0 0 0 20px rgba(236, 72, 153, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(236, 72, 153, 0);
+  }
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .illusion-test {
+    padding: 4.5rem 1rem 0.5rem 1rem;
+  }
+
+  .illusion-title {
+    font-size: clamp(1.4rem, 4.5vw, 2rem);
+    margin-bottom: 0.75rem;
+  }
+
+  /* Make buttons stacked on very small screens if text is long, 
+     but 2x2 is usually better for "Instagram" feel */
+  .illusion-image-container {
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    max-width: min(300px, 40vh);
+    max-height: 40vh;
+  }
+
+  .options-grid {
+    gap: 0.5rem;
+    max-width: 300px;
+  }
+
+  .option-card {
+    min-height: 55px;
+    padding: 0.75rem 0.5rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .illusion-test {
+    padding: 4rem 0.75rem 0.5rem 0.75rem;
+  }
+
+  .illusion-title {
+    font-size: clamp(1.25rem, 4vw, 1.6rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .illusion-image-container {
+    border-radius: 20px;
+    padding: 0.75rem;
+    max-width: min(280px, 38vh);
+    max-height: 38vh;
+  }
+
+  .options-grid {
+    gap: 0.5rem;
+    max-width: 280px;
+  }
+
+  .option-card {
+    min-height: 50px;
+    font-size: 0.85rem;
+    padding: 0.6rem 0.4rem;
+    border-radius: 12px;
+  }
+}
+
+/* Extra small devices (iPhone SE, Fold cover) */
+@media (max-width: 380px) {
+  .illusion-test {
+    padding: 3.5rem 0.5rem 0.5rem 0.5rem;
+  }
+
+  .illusion-title {
+    font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+    margin-bottom: 0.4rem;
+  }
+
+  .progress-section {
+    margin-bottom: 0.5rem;
+  }
+
+  .illusion-image-container {
+    max-width: min(250px, 35vh);
+    max-height: 35vh;
+    padding: 0.5rem;
+    border-radius: 16px;
+  }
+
+  .options-grid {
+    grid-template-columns: 1fr 1fr;
+    /* Keep 2x2 grid for consistency */
+    gap: 0.4rem;
+    max-width: 260px;
+  }
+
+  .option-card {
+    min-height: 45px;
+    font-size: 0.8rem;
+    padding: 0.5rem 0.3rem;
+    border-radius: 10px;
+  }
+}
+
+/* 
+   ═══════════════════════════════════════════════════════════════
+   TRANSITION SCREEN - The Neural Blueprint (ENHANCED)
+   Features: Particles, Multiple Traces, Radar Rings, Dynamic Themes
+   ═══════════════════════════════════════════════════════════════
+*/
+
+/* CSS Custom Properties for Dynamic Theming */
+.transition-container {
+  /* Default theme - can be overridden by inline styles from JS */
+  --primary-glow: #00ffff;
+  --secondary-glow: #ff00ff;
+  --accent-glow: #ffaa00;
+  --sector-x: 20%;
+  --sector-y: 20%;
+  --trace-angle-1: -45deg;
+  --trace-angle-2: 30deg;
+  --trace-angle-3: -120deg;
+  --particle-count: 20;
+
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  animation: fadeIn 0.3s ease-out;
+  perspective: 1200px;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PARTICLE SYSTEM - Floating Neural Particles
+   ═══════════════════════════════════════════════════════════════ */
+.particle-field {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--primary-glow);
+  border-radius: 50%;
+  opacity: 0;
+  animation: particleFloat 4s ease-in-out infinite;
+  box-shadow:
+    0 0 6px var(--primary-glow),
+    0 0 12px var(--primary-glow);
+}
+
+/* Particle position variants - randomized via nth-child */
+.particle:nth-child(1) {
+  left: 10%;
+  animation-delay: 0s;
+  animation-duration: 3.5s;
+}
+
+.particle:nth-child(2) {
+  left: 25%;
+  animation-delay: 0.3s;
+  animation-duration: 4.2s;
+}
+
+.particle:nth-child(3) {
+  left: 40%;
+  animation-delay: 0.6s;
+  animation-duration: 3.8s;
+}
+
+.particle:nth-child(4) {
+  left: 55%;
+  animation-delay: 0.2s;
+  animation-duration: 4.5s;
+}
+
+.particle:nth-child(5) {
+  left: 70%;
+  animation-delay: 0.8s;
+  animation-duration: 3.2s;
+}
+
+.particle:nth-child(6) {
+  left: 85%;
+  animation-delay: 0.4s;
+  animation-duration: 4.0s;
+}
+
+.particle:nth-child(7) {
+  left: 15%;
+  animation-delay: 1.0s;
+  animation-duration: 3.6s;
+}
+
+.particle:nth-child(8) {
+  left: 35%;
+  animation-delay: 0.7s;
+  animation-duration: 4.3s;
+}
+
+.particle:nth-child(9) {
+  left: 60%;
+  animation-delay: 0.1s;
+  animation-duration: 3.4s;
+}
+
+.particle:nth-child(10) {
+  left: 80%;
+  animation-delay: 0.9s;
+  animation-duration: 4.1s;
+}
+
+.particle:nth-child(11) {
+  left: 5%;
+  animation-delay: 1.2s;
+  animation-duration: 3.9s;
+}
+
+.particle:nth-child(12) {
+  left: 95%;
+  animation-delay: 0.5s;
+  animation-duration: 3.7s;
+}
+
+/* Alternate particle colors */
+.particle:nth-child(odd) {
+  background: var(--secondary-glow);
+  box-shadow:
+    0 0 6px var(--secondary-glow),
+    0 0 12px var(--secondary-glow);
+}
+
+.particle:nth-child(3n) {
+  width: 6px;
+  height: 6px;
+  background: var(--accent-glow);
+  box-shadow:
+    0 0 8px var(--accent-glow),
+    0 0 16px var(--accent-glow);
+}
+
+@keyframes particleFloat {
+  0% {
+    transform: translateY(100vh) scale(0);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.8;
+    transform: translateY(80vh) scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(40vh) scale(1.2);
+  }
+
+  90% {
+    opacity: 0.6;
+    transform: translateY(0vh) scale(0.8);
+  }
+
+  100% {
+    transform: translateY(-10vh) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONNECTION LINES - Neural Network Effect
+   ═══════════════════════════════════════════════════════════════ */
+.connection-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.3;
+}
+
+.connection-line {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary-glow), transparent);
+  transform-origin: left center;
+  opacity: 0;
+  animation: lineFlash 2s ease-in-out infinite;
+}
+
+.connection-line:nth-child(1) {
+  top: 30%;
+  left: 10%;
+  width: 80%;
+  transform: rotate(15deg);
+  animation-delay: 0s;
+}
+
+.connection-line:nth-child(2) {
+  top: 50%;
+  left: 5%;
+  width: 90%;
+  transform: rotate(-8deg);
+  animation-delay: 0.5s;
+}
+
+.connection-line:nth-child(3) {
+  top: 70%;
+  left: 15%;
+  width: 70%;
+  transform: rotate(25deg);
+  animation-delay: 1s;
+}
+
+.connection-line:nth-child(4) {
+  top: 40%;
+  left: 20%;
+  width: 60%;
+  transform: rotate(-20deg);
+  animation-delay: 1.5s;
+}
+
+@keyframes lineFlash {
+
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  30%,
+  70% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HOLOGRAPHIC SCANLINES OVERLAY
+   ═══════════════════════════════════════════════════════════════ */
+.scanlines-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 255, 255, 0.03) 2px,
+      rgba(0, 255, 255, 0.03) 4px);
+  pointer-events: none;
+  z-index: 10;
+  animation: scanlineMove 8s linear infinite;
+}
+
+@keyframes scanlineMove {
+  0% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(4px);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BLUEPRINT CONTAINER (Enhanced)
+   ═══════════════════════════════════════════════════════════════ */
+.blueprint-container {
+  position: relative;
+  width: 340px;
+  height: 340px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+}
+
+/* Enhanced Grid with Depth */
+.blueprint-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    linear-gradient(rgba(0, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(255, 0, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 0, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 80px 80px, 80px 80px;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.8) rotateX(20deg);
+  animation: gridReveal 0.6s ease-out forwards;
+  box-shadow:
+    inset 0 0 60px rgba(0, 255, 255, 0.1),
+    0 0 40px rgba(0, 255, 255, 0.05);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BRAIN SILHOUETTE (Enhanced with Glow)
+   ═══════════════════════════════════════════════════════════════ */
+.brain-silhouette {
+  position: relative;
+  width: 200px;
+  height: 160px;
+  border: 2px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 50% 50% 40% 40% / 60% 60% 30% 30%;
+  box-shadow:
+    0 0 30px rgba(0, 255, 255, 0.1),
+    inset 0 0 40px rgba(0, 255, 255, 0.05);
+  animation: pulseOutline 3s infinite alternate, brainFloat 6s ease-in-out infinite;
+}
+
+/* Brain center glow */
+.brain-silhouette::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+  opacity: 0.3;
+  animation: corePulse 2s ease-in-out infinite;
+}
+
+@keyframes brainFloat {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-5px) rotate(1deg);
+  }
+}
+
+@keyframes corePulse {
+
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.3;
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.3);
+    opacity: 0.5;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SECTOR HIGHLIGHT with RADAR RINGS
+   ═══════════════════════════════════════════════════════════════ */
+.sector-highlight {
+  position: absolute;
+  top: var(--sector-y);
+  right: var(--sector-x);
+  width: 50px;
+  height: 50px;
+  background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+  border: 2px solid var(--primary-glow);
+  border-radius: 50%;
+  opacity: 0;
+  animation: sectorFlash 0.5s 0.8s ease-out forwards;
+  box-shadow:
+    0 0 20px var(--primary-glow),
+    inset 0 0 15px rgba(255, 255, 255, 0.3);
+}
+
+/* Radar pulse rings */
+.sector-highlight::before,
+.sector-highlight::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--primary-glow);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: radarPulse 1.5s 1s ease-out infinite;
+}
+
+.sector-highlight::after {
+  animation-delay: 1.3s;
+}
+
+@keyframes radarPulse {
+  0% {
+    width: 100%;
+    height: 100%;
+    opacity: 0.8;
+  }
+
+  100% {
+    width: 250%;
+    height: 250%;
+    opacity: 0;
+  }
+}
+
+/* Target Reticle */
+.target-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  animation: reticleRotate 3s linear infinite;
+}
+
+.target-reticle::before,
+.target-reticle::after {
+  content: '';
+  position: absolute;
+  background: var(--primary-glow);
+  box-shadow: 0 0 5px var(--primary-glow);
+}
+
+.target-reticle::before {
+  width: 100%;
+  height: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.target-reticle::after {
+  width: 2px;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@keyframes reticleRotate {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MULTIPLE CIRCUIT TRACES (Branching Neural Paths)
+   ═══════════════════════════════════════════════════════════════ */
+.neural-traces {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.circuit-trace {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 70px;
+  height: 2px;
+  transform-origin: left center;
+}
+
+/* Primary trace */
+.circuit-trace.trace-1 {
+  transform: rotate(var(--trace-angle-1));
+}
+
+/* Secondary traces - branching */
+.circuit-trace.trace-2 {
+  transform: rotate(var(--trace-angle-2));
+  width: 55px;
+}
+
+.circuit-trace.trace-3 {
+  transform: rotate(var(--trace-angle-3));
+  width: 60px;
+}
+
+.trace-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  border-radius: 2px;
+}
+
+.trace-1 .trace-line {
+  background: linear-gradient(90deg, var(--primary-glow), white);
+  box-shadow: 0 0 10px var(--primary-glow), 0 0 20px var(--primary-glow);
+  animation: drawLine 0.6s 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.trace-2 .trace-line {
+  background: linear-gradient(90deg, var(--secondary-glow), white);
+  box-shadow: 0 0 10px var(--secondary-glow), 0 0 20px var(--secondary-glow);
+  animation: drawLine 0.5s 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.trace-3 .trace-line {
+  background: linear-gradient(90deg, var(--accent-glow), white);
+  box-shadow: 0 0 10px var(--accent-glow), 0 0 20px var(--accent-glow);
+  animation: drawLine 0.55s 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Writer heads for each trace */
+.writer-head {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+  opacity: 0;
+  left: 0%;
+}
+
+.trace-1 .writer-head {
+  box-shadow: 0 0 15px white, 0 0 30px var(--primary-glow);
+  animation: moveHead 0.6s 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.trace-2 .writer-head {
+  box-shadow: 0 0 15px white, 0 0 30px var(--secondary-glow);
+  animation: moveHead 0.5s 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.trace-3 .writer-head {
+  box-shadow: 0 0 15px white, 0 0 30px var(--accent-glow);
+  animation: moveHead 0.55s 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Electric spark trail effect */
+.spark-trail {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 20px;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, white, transparent);
+  transform: translateY(-50%);
+  opacity: 0;
+  filter: blur(1px);
+  animation: sparkMove 0.6s 0.4s ease-out forwards;
+}
+
+@keyframes sparkMove {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 0.5;
+  }
+
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HOLOGRAPHIC READOUT (Enhanced)
+   ═══════════════════════════════════════════════════════════════ */
+.holographic-readout {
+  position: absolute;
+  bottom: 15px;
+  width: 100%;
+  text-align: center;
+  opacity: 0;
+  animation: textReveal 0.4s 0.3s ease-out forwards;
+}
+
+.readout-text {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  font-size: 0.9rem;
+  color: var(--primary-glow);
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 8px 20px;
+  border: 1px solid var(--primary-glow);
+  border-radius: 4px;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 20px rgba(0, 255, 255, 0.2),
+    inset 0 0 20px rgba(0, 255, 255, 0.05);
+  animation: textGlitch 0.1s 0.5s ease-out, textPulse 2s 0.6s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Typing cursor effect */
+.readout-text::after {
+  content: '_';
+  animation: blink 0.7s step-end infinite;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+
+  0%,
+  50% {
+    opacity: 1;
+  }
+
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes textGlitch {
+  0% {
+    transform: translateX(-2px) skewX(-5deg);
+  }
+
+  25% {
+    transform: translateX(2px) skewX(5deg);
+  }
+
+  50% {
+    transform: translateX(-1px) skewX(-2deg);
+  }
+
+  75% {
+    transform: translateX(1px) skewX(2deg);
+  }
+
+  100% {
+    transform: translateX(0) skewX(0);
+  }
+}
+
+@keyframes textPulse {
+
+  0%,
+  100% {
+    box-shadow:
+      0 0 20px rgba(0, 255, 255, 0.2),
+      inset 0 0 20px rgba(0, 255, 255, 0.05);
+  }
+
+  50% {
+    box-shadow:
+      0 0 30px rgba(0, 255, 255, 0.4),
+      inset 0 0 30px rgba(0, 255, 255, 0.1);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DATA STREAM DECORATION
+   ═══════════════════════════════════════════════════════════════ */
+.data-stream {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--primary-glow);
+  opacity: 0.3;
+  white-space: nowrap;
+  animation: streamScroll 4s linear infinite;
+}
+
+.data-stream.left {
+  left: -20px;
+  top: 20%;
+  writing-mode: vertical-rl;
+}
+
+.data-stream.right {
+  right: -20px;
+  top: 30%;
+  writing-mode: vertical-lr;
+}
+
+@keyframes streamScroll {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.3;
+  }
+
+  90% {
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   THEME VARIATIONS (Applied via JS classes)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Theme: Electric (Cyan + Magenta) - Default */
+.theme-electric {
+  --primary-glow: #00ffff;
+  --secondary-glow: #ff00ff;
+  --accent-glow: #ffffff;
+}
+
+/* Theme: Neural (Purple + Blue) */
+.theme-neural {
+  --primary-glow: #a855f7;
+  --secondary-glow: #3b82f6;
+  --accent-glow: #f0abfc;
+}
+
+/* Theme: Synapse (Gold + Cyan) */
+.theme-synapse {
+  --primary-glow: #fbbf24;
+  --secondary-glow: #14b8a6;
+  --accent-glow: #fef3c7;
+}
+
+/* Theme: Cortex (Green + Pink) */
+.theme-cortex {
+  --primary-glow: #22c55e;
+  --secondary-glow: #ec4899;
+  --accent-glow: #86efac;
+}
+
+/* Theme: Quantum (Blue + Orange) */
+.theme-quantum {
+  --primary-glow: #0ea5e9;
+  --secondary-glow: #f97316;
+  --accent-glow: #7dd3fc;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════════════════════════ */
+
+@keyframes gridReveal {
+  to {
+    opacity: 1;
+    transform: scale(1) rotateX(0deg);
+  }
+}
+
+@keyframes pulseOutline {
+  from {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  to {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow:
+      0 0 40px rgba(0, 255, 255, 0.15),
+      inset 0 0 50px rgba(0, 255, 255, 0.08);
+  }
+}
+
+@keyframes drawLine {
+  from {
+    width: 0%;
+  }
+
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes moveHead {
+  0% {
+    left: 0%;
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes sectorFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
+@keyframes textReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(15px) scale(0.95);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE ADJUSTMENTS
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .blueprint-container {
+    width: 280px;
+    height: 280px;
+  }
+
+  .brain-silhouette {
+    width: 160px;
+    height: 130px;
+  }
+
+  .circuit-trace {
+    width: 50px;
+  }
+
+  .readout-text {
+    font-size: 0.75rem;
+    padding: 6px 14px;
+  }
+}

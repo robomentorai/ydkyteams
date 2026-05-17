@@ -1,0 +1,809 @@
+/* CardTemplates.css */
+
+/* --- SHARED CONTAINER STYLES --- */
+.card-template-container {
+    width: 400px;
+    /* Base width */
+    min-height: 600px;
+    max-width: 100%;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================================
+   1. VINTAGE PAPER TEMPLATE (RPG / Cozy Scribe Style)
+   ========================================= */
+
+/* --- Fonts --- */
+/* Ensure these are loaded in index.html: Patrick Hand, Merriweather */
+
+.vintage-card-wrapper {
+    padding: 20px;
+    background-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- The Main Sheet (Wobbly Container) --- */
+.vintage-card-sheet {
+    position: relative;
+    width: 100%;
+    height: auto;
+    background-color: #fdf6e3;
+    /* Cream parchment */
+
+    /* Wobbly Border Radius */
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+
+    /* Box Shadow & Border */
+    border: 2px solid #5d4037;
+    box-shadow: 2px 5px 15px rgba(0, 0, 0, 0.2);
+
+    padding: 40px 30px 60px 30px;
+    color: #3e2723;
+    font-family: 'Merriweather', serif;
+
+    /* Parchment Texture Overlay (Simulated) */
+    background-image:
+        radial-gradient(circle, rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.05));
+    background-size: 20px 20px, 100% 100%;
+}
+
+/* Paper Stack Effect */
+.vintage-card-sheet::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: -5px;
+    width: 100%;
+    height: 100%;
+    background-color: #fcf0d6;
+    border-radius: 225px 15px 255px 15px / 255px 15px 225px 15px;
+    border: 1px solid #8d6e63;
+    z-index: -1;
+    transform: rotate(-1deg);
+}
+
+/* --- Hanging Tags (Left Side) --- */
+.vintage-hanging-tags {
+    position: absolute;
+    left: -10px;
+    top: 80px;
+    /* Below ribbon */
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 5;
+}
+
+.hanging-tag {
+    background: #fff8e1;
+    border: 1px solid #5d4037;
+    padding: 6px 12px;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 0.9rem;
+    color: #4e342e;
+
+    /* Wobbly shape */
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+
+    /* Rotation for "pinned" look */
+    transform: rotate(-5deg);
+    transform-origin: top right;
+}
+
+.hanging-tag:hover {
+    transform: rotate(0deg) scale(1.05);
+    transition: transform 0.2s ease;
+}
+
+/* --- Header Ribbon --- */
+.vintage-ribbon-container {
+    position: relative;
+    width: 110%;
+    /* Extend beyond card */
+    margin-left: -5%;
+    margin-bottom: 30px;
+    text-align: center;
+    filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.2));
+}
+
+.vintage-ribbon {
+    background: #8d6e63;
+    color: #fdf6e3;
+    padding: 10px 40px;
+    position: relative;
+    display: inline-block;
+
+    /* Flag shape ends using clip-path could work, but using ::before/::after creates folded look better */
+}
+
+/* The folded ears */
+.vintage-ribbon::before,
+.vintage-ribbon::after {
+    content: '';
+    position: absolute;
+    height: 0;
+    width: 0;
+    bottom: -10px;
+    border-top: 10px solid #5d4037;
+    /* Darker shade for fold shadow */
+    z-index: -1;
+}
+
+.vintage-ribbon::before {
+    left: 0;
+    border-left: 10px solid transparent;
+}
+
+.vintage-ribbon::after {
+    right: 0;
+    border-right: 10px solid transparent;
+}
+
+.vintage-ribbon h2 {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 2.2rem;
+    margin: 0;
+    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.3);
+    /* Ink bleed look */
+    letter-spacing: 1px;
+}
+
+/* --- Content Body --- */
+.vintage-content-body {
+    padding: 0 10px;
+}
+
+.vintage-archetype-title {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.4rem;
+    color: #5d4037;
+    text-align: center;
+    margin-bottom: 25px;
+    border-bottom: 2px dashed #a1887f;
+    padding-bottom: 10px;
+    transform: rotate(-1deg);
+}
+
+/* --- Alchemical Bar (Logic vs Flow) --- */
+.vintage-alchemy-bar-container {
+    margin-bottom: 30px;
+}
+
+.vintage-alchemy-bar-frame {
+    height: 40px;
+    background: #eefebe;
+    /* Light tint */
+    border: 2px solid #5d4037;
+    /* Inset wobbly container */
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+    margin: 5px 0;
+}
+
+.vintage-alchemy-bar-fluid {
+    height: 100%;
+    width: 100%;
+    display: flex;
+}
+
+.alchemy-fluid-left {
+    height: 100%;
+    background-color: #4A90E2;
+    /* Muted Blue - Logic */
+    /* Add texture/gradient for liquid effect */
+    background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.2), transparent);
+}
+
+.alchemy-fluid-right {
+    height: 100%;
+    background-color: #F5A623;
+    /* Warm Orange - Instinct */
+    background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.2), transparent);
+}
+
+.alchemy-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #fff;
+    z-index: 2;
+    transform: translateX(-50%);
+}
+
+.vintage-alchemy-label-left,
+.vintage-alchemy-label-right {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 0.9rem;
+    color: #4A90E2;
+}
+
+.vintage-alchemy-label-right {
+    text-align: right;
+    color: #F5A623;
+}
+
+/* --- Traits Section --- */
+.vintage-section-divider {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.vintage-section-divider span {
+    background: #fdf6e3;
+    padding: 0 10px;
+    font-family: 'Patrick Hand', cursive;
+    font-weight: bold;
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.vintage-section-divider::after {
+    content: '';
+    display: block;
+    height: 1px;
+    background: #8d6e63;
+    margin-top: -10px;
+    opacity: 0.5;
+}
+
+.vintage-trait-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    text-align: center;
+}
+
+.vintage-trait-list li {
+    font-family: 'Merriweather', serif;
+    font-size: 1rem;
+    margin-bottom: 8px;
+    font-style: italic;
+}
+
+/* --- Summary & Typography --- */
+.vintage-summary-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-top: 25px;
+    text-align: justify;
+}
+
+.drop-cap {
+    float: left;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 3.5rem;
+    line-height: 0.8;
+    margin-right: 8px;
+    color: #5d4037;
+}
+
+.vintage-fun-fact {
+    margin-top: 20px;
+    padding: 10px;
+    background: rgba(141, 110, 99, 0.1);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    /* wobbly */
+    font-family: 'Patrick Hand', cursive;
+    font-size: 0.9rem;
+}
+
+/* --- Wax Seal --- */
+.vintage-wax-seal {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 70px;
+    height: 70px;
+    background: radial-gradient(circle at 30% 30%, #e53935, #b71c1c);
+    border-radius: 50%;
+
+    /* Irregular seal shape (slightly) */
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3), inset 2px 2px 4px rgba(255, 255, 255, 0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform: rotate(15deg);
+    border: 4px double rgba(100, 0, 0, 0.3);
+    /* "Pressed" look */
+}
+
+.seal-inner {
+    border: 1px dashed rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.8);
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-shadow: 1px 1px 0 #8b0000;
+}
+
+/* =========================================
+   2. MODERN COSMIC TEMPLATE (Futuristic Floating UI)
+   ========================================= */
+
+/* --- Fonts --- */
+/* Using system-ui/Inter, assuming modern clean look */
+
+.cosmic-card-wrapper {
+    position: relative;
+    /* Deep Void Gradient */
+    background: radial-gradient(circle at 50% 30%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+    overflow: hidden;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-family: 'Inter', 'Roboto', sans-serif;
+}
+
+/* --- Ambient Background Elements (Orbs & Particles) --- */
+.cosmic-void-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    /* Faint grid */
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 30px 30px;
+    opacity: 0.3;
+}
+
+.cosmic-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+    z-index: 1;
+}
+
+.orb-1 {
+    width: 200px;
+    height: 200px;
+    background: #4f46e5;
+    /* Electric Indigo */
+    top: 10%;
+    left: -10%;
+    opacity: 0.4;
+}
+
+.orb-2 {
+    width: 250px;
+    height: 250px;
+    background: #06b6d4;
+    /* Cyan */
+    bottom: -10%;
+    right: -20%;
+    opacity: 0.3;
+}
+
+.cosmic-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 1px);
+    background-size: 50px 50px;
+    /* Sparse stars */
+    opacity: 0.5;
+    z-index: 1;
+}
+
+/* --- The Floating Glass Monolith --- */
+.cosmic-glass-panel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+
+    /* Glassmorphism */
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(12px) brightness(1.1);
+    -webkit-backdrop-filter: blur(12px) brightness(1.1);
+
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        /* Deep shadow */
+        0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    /* Inner rim */
+
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+}
+
+/* --- Tech Corners (Accents) --- */
+.tech-corner {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border: 1px solid rgba(6, 182, 212, 0.5);
+    /* Cyan dim */
+    transition: all 0.3s ease;
+}
+
+.tl {
+    top: 10px;
+    left: 10px;
+    border-right: none;
+    border-bottom: none;
+}
+
+.tr {
+    top: 10px;
+    right: 10px;
+    border-left: none;
+    border-bottom: none;
+}
+
+.bl {
+    bottom: 10px;
+    left: 10px;
+    border-right: none;
+    border-top: none;
+}
+
+.br {
+    bottom: 10px;
+    right: 10px;
+    border-left: none;
+    border-top: none;
+}
+
+/* --- Header --- */
+.cosmic-header {
+    margin-bottom: 20px;
+    text-align: center;
+    position: relative;
+}
+
+.cosmic-scanner-line {
+    height: 2px;
+    width: 100%;
+    background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.8), transparent);
+    margin-bottom: 10px;
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+}
+
+.cosmic-id-badge {
+    display: inline-flex;
+    flex-direction: column;
+    margin-bottom: 5px;
+}
+
+.id-label {
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: #64748b;
+    margin-bottom: 2px;
+}
+
+.id-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    letter-spacing: 1px;
+}
+
+.cosmic-archetype {
+    font-size: 0.8rem;
+    color: #a855f7;
+    /* Purple accent */
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    background: rgba(168, 85, 247, 0.1);
+}
+
+/* --- Radar Chart CSS --- */
+.cosmic-radar-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 10px;
+}
+
+.radar-svg {
+    width: 100%;
+    max-width: 250px;
+    height: auto;
+    overflow: visible;
+    /* Allow labels to pop out */
+}
+
+.radar-grid {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 0.5;
+}
+
+.radar-axis {
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 0.5;
+    stroke-dasharray: 2 2;
+}
+
+.radar-data-shape {
+    fill: rgba(6, 182, 212, 0.2);
+    stroke: #06b6d4;
+    /* Cyan Neon */
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 4px rgba(6, 182, 212, 0.6));
+}
+
+.radar-point {
+    fill: #fff;
+    stroke: #06b6d4;
+    stroke-width: 1;
+}
+
+.radar-label {
+    fill: #94a3b8;
+    font-size: 6px;
+    font-family: monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.radar-glow-effect {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* --- Data Readout --- */
+.cosmic-data-readout {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.readout-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.readout-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.right-align {
+    text-align: right;
+    align-items: flex-end;
+}
+
+.readout-label {
+    font-size: 0.6rem;
+    color: #475569;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.readout-val {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.cyan {
+    color: #22d3ee;
+    text-shadow: 0 0 5px rgba(34, 211, 238, 0.5);
+}
+
+.purple {
+    color: #d8b4fe;
+    text-shadow: 0 0 5px rgba(216, 180, 254, 0.5);
+}
+
+.readout-bar-bg {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.readout-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+}
+
+.cyan-fill {
+    background: #22d3ee;
+    box-shadow: 0 0 5px #22d3ee;
+}
+
+.purple-fill {
+    background: #d8b4fe;
+    box-shadow: 0 0 5px #d8b4fe;
+}
+
+/* --- Footer Chips --- */
+.cosmic-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 15px;
+}
+
+.cosmic-section-header {
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.cosmic-tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cosmic-chip {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    border-radius: 4px;
+    font-family: monospace;
+    transition: all 0.2s;
+}
+
+.cosmic-chip:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* =========================================
+   3. ILLUSTRATED BOOK TEMPLATE (Aakif Style)
+   ========================================= */
+.illustrated-card {
+    background-color: #fffbeb;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+    /* Fallback to playful fonts */
+    padding: 24px;
+    border-radius: 16px;
+    position: relative;
+    /* Simulating watercolor border effect */
+    box-shadow:
+        0 0 0 8px #fff,
+        0 0 0 10px #fbbf24,
+        0 10px 20px rgba(0, 0, 0, 0.1);
+    color: #4b5563;
+}
+
+.illustrated-banner {
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='20' viewBox='0 0 100 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 Q25 0 50 10 T100 10' fill='none' stroke='%23f59e0b' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: bottom center;
+    background-size: 100% 10px;
+    text-align: center;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+}
+
+.illustrated-banner h2 {
+    font-size: 2rem;
+    color: #d97706;
+    margin: 0;
+    transform: rotate(-2deg);
+    text-shadow: 2px 2px 0px #fde68a;
+}
+
+.illustrated-brain-split {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.illustrated-side {
+    flex: 1;
+    background: #fff;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+}
+
+.illustrated-side.left {
+    border-color: #fca5a5;
+    background: #fef2f2;
+}
+
+.illustrated-side.right {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+.illustrated-side h4 {
+    margin: 0 0 8px 0;
+    font-size: 0.9rem;
+    color: #4b5563;
+}
+
+.illustrated-side .score {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.illustrated-strengths {
+    background: #ecfccb;
+    border: 2px dashed #84cc16;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    transform: rotate(1deg);
+}
+
+.illustrated-strengths h3 {
+    margin: 0 0 8px 0;
+    color: #4d7c0f;
+    text-align: center;
+}
+
+.illustrated-grid {
+    display: block;
+}
+
+.illustrated-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+}
+
+.illustrated-fun-fact {
+    background: #e0f2fe;
+    padding: 12px;
+    border-radius: 50px;
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 2px solid #7dd3fc;
+}
+
+.illustrated-fun-fact .icon {
+    font-size: 1.5rem;
+}
