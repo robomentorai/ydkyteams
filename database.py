@@ -1121,5 +1121,355 @@ class Database:
             logger.error(f"Failed to fetch user compatibility reports: {e}")
             return {'success': False, 'error': str(e)}
 
+    # --- Enterprise Methods ---
+
+    def get_enterprise_admin(self, clerk_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            res = self.client.table('enterprise_admins').select('*, organizations(name)').eq('clerk_id', clerk_id).execute()
+            if res.data:
+                admin = res.data[0]
+                admin['organization_name'] = admin['organizations']['name'] if admin.get('organizations') else None
+                return {'success': True, 'admin': admin}
+            return {'success': False, 'error': 'Admin not found'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def create_enterprise_invite(self, org_id, admin_id, email, name, participant_type, dept, loc, role_title, tags):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            token = str(uuid.uuid4())
+            data = {
+                'organization_id': org_id,
+                'created_by_admin_id': admin_id,
+                'token': token,
+                'email': email.lower(),
+                'name': name,
+                'participant_type': participant_type,
+                'department': dept,
+                'location': loc,
+                'role_title': role_title,
+                'tags': tags or []
+            }
+            res = self.client.table('enterprise_invites').insert(data).execute()
+            if res.data:
+                return {'success': True, 'invite': res.data[0]}
+            return {'success': False, 'error': 'Failed to create invite'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def get_enterprise_invites(self, org_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            res = self.client.table('enterprise_invites').select('*').eq('organization_id', org_id).order('created_at', desc=True).execute()
+            return {'success': True, 'invites': res.data or []}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def get_invite_by_token(self, token):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            res = self.client.table('enterprise_invites').select('*, organizations(name)').eq('token', token).execute()
+            if res.data:
+                invite = res.data[0]
+                invite['organization_name'] = invite['organizations']['name'] if invite.get('organizations') else None
+                return {'success': True, 'invite': invite}
+            return {'success': False, 'error': 'Invalid token'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def update_invite_status(self, invite_id, status):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            update_data = {'status': status}
+            if status == 'opened': update_data['opened_at'] = datetime.now().isoformat()
+            elif status == 'started': update_data['started_at'] = datetime.now().isoformat()
+            elif status == 'completed': update_data['completed_at'] = datetime.now().isoformat()
+            elif status == 'cancelled': update_data['cancelled_at'] = datetime.now().isoformat()
+            
+            res = self.client.table('enterprise_invites').update(update_data).eq('id', invite_id).execute()
+            if res.data: return {'success': True}
+            return {'success': False, 'error': 'Failed to update invite status'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def create_assessment_participant(self, org_id, invite_id, email, name, p_type, dept, loc, role, tags):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            # Check if exists
+            existing = self.client.table('assessment_participants').select('*').eq('invite_id', invite_id).execute()
+            if existing.data:
+                return {'success': True, 'participant': existing.data[0]}
+                
+            data = {
+                'organization_id': org_id,
+                'invite_id': invite_id,
+                'email': email.lower(),
+                'name': name,
+                'participant_type': p_type,
+                'department': dept,
+                'location': loc,
+                'role_title': role,
+                'tags': tags or [],
+                'status': 'started'
+            }
+            res = self.client.table('assessment_participants').insert(data).execute()
+            if res.data: return {'success': True, 'participant': res.data[0]}
+            return {'success': False, 'error': 'Failed to create participant'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def update_participant_status(self, participant_id, status):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            res = self.client.table('assessment_participants').update({'status': status}).eq('id', participant_id).execute()
+            if res.data: return {'success': True}
+            return {'success': False, 'error': 'Failed to update participant status'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def create_enterprise_session(self, org_id, participant_id, invite_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            # Check if exists
+            existing = self.client.table('enterprise_assessment_sessions').select('*').eq('invite_id', invite_id).execute()
+            if existing.data:
+                return {'success': True, 'session': existing.data[0]}
+                
+            session_id = str(uuid.uuid4())
+            data = {
+                'organization_id': org_id,
+                'participant_id': participant_id,
+                'invite_id': invite_id,
+                'session_id': session_id
+            }
+            res = self.client.table('enterprise_assessment_sessions').insert(data).execute()
+            if res.data: return {'success': True, 'session': res.data[0]}
+            return {'success': False, 'error': 'Failed to create session'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def update_enterprise_session_answers(self, session_id, answers, completed=False, brain_result=None):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            data = {'illusion_answers': answers}
+            if completed:
+                data['status'] = 'completed'
+                data['completed_at'] = datetime.now().isoformat()
+            if brain_result:
+                data['brain_result'] = brain_result
+                data['left_brain_score'] = brain_result.get('left_percentage')
+                data['right_brain_score'] = brain_result.get('right_percentage')
+                data['archetype'] = brain_result.get('dominance')
+            
+            res = self.client.table('enterprise_assessment_sessions').update(data).eq('session_id', session_id).execute()
+            if res.data: return {'success': True, 'session': res.data[0]}
+            return {'success': False, 'error': 'Failed to update session'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def save_enterprise_analysis(self, org_id, participant_id, session_uuid, analysis_json, raw_llm, provider, model):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            # Resolve session_uuid (active session token) to the enterprise session's primary key ID
+            db_session_id = session_uuid
+            try:
+                res_s = self.client.table('enterprise_assessment_sessions').select('id').eq('session_id', session_uuid).execute()
+                if res_s.data:
+                    db_session_id = res_s.data[0]['id']
+            except Exception as e:
+                logger.error(f"Failed to resolve session_id: {e}")
+
+            data = {
+                'organization_id': org_id,
+                'participant_id': participant_id,
+                'assessment_session_id': db_session_id,
+                'analysis_json': analysis_json,
+                'raw_llm_response': raw_llm,
+                'model_provider': provider,
+                'model_name': model
+            }
+            check = self.client.table('enterprise_personality_analysis').select('id').eq('participant_id', participant_id).execute()
+            if check.data:
+                res = self.client.table('enterprise_personality_analysis').update(data).eq('id', check.data[0]['id']).execute()
+            else:
+                res = self.client.table('enterprise_personality_analysis').insert(data).execute()
+                
+            if res.data: return {'success': True}
+            return {'success': False, 'error': 'Failed to save analysis'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def save_enterprise_character_cards(self, org_id, participant_id, session_uuid, p_card, c_card, g_card, raw_cards):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            # Resolve session_uuid (active session token) to the enterprise session's primary key ID
+            db_session_id = session_uuid
+            try:
+                res_s = self.client.table('enterprise_assessment_sessions').select('id').eq('session_id', session_uuid).execute()
+                if res_s.data:
+                    db_session_id = res_s.data[0]['id']
+            except Exception as e:
+                logger.error(f"Failed to resolve session_id: {e}")
+
+            data = {
+                'organization_id': org_id,
+                'participant_id': participant_id,
+                'assessment_session_id': db_session_id,
+                'personality_card': p_card,
+                'character_card': c_card,
+                'growth_card': g_card,
+                'raw_cards_json': raw_cards
+            }
+            check = self.client.table('enterprise_character_cards').select('id').eq('participant_id', participant_id).execute()
+            if check.data:
+                res = self.client.table('enterprise_character_cards').update(data).eq('id', check.data[0]['id']).execute()
+            else:
+                res = self.client.table('enterprise_character_cards').insert(data).execute()
+                
+            if res.data: return {'success': True}
+            return {'success': False, 'error': 'Failed to save cards'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def mark_analysis_failed(self, org_id, participant_id, session_uuid, error_msg):
+        if not self._check_client(): return
+        try:
+            # Resolve session_uuid (active session token) to the enterprise session's primary key ID
+            db_session_id = session_uuid
+            try:
+                res_s = self.client.table('enterprise_assessment_sessions').select('id').eq('session_id', session_uuid).execute()
+                if res_s.data:
+                    db_session_id = res_s.data[0]['id']
+            except Exception as e:
+                logger.error(f"Failed to resolve session_id: {e}")
+
+            data = {
+                'organization_id': org_id,
+                'participant_id': participant_id,
+                'assessment_session_id': db_session_id,
+                'raw_cards_json': {
+                    'analysis_failed': True,
+                    'error_message': error_msg
+                }
+            }
+            check = self.client.table('enterprise_character_cards').select('id').eq('participant_id', participant_id).execute()
+            if check.data:
+                self.client.table('enterprise_character_cards').update(data).eq('id', check.data[0]['id']).execute()
+            else:
+                self.client.table('enterprise_character_cards').insert(data).execute()
+        except Exception as e:
+            logger.error(f"Failed to mark analysis as failed: {e}")
+
+    def log_enterprise_activity(self, org_id, event_type, message, admin_id=None, participant_id=None, invite_id=None, meta=None):
+        if not self._check_client(): return
+        try:
+            data = {
+                'organization_id': org_id,
+                'event_type': event_type,
+                'event_message': message,
+                'metadata': meta or {}
+            }
+            if admin_id: data['actor_admin_id'] = admin_id
+            if participant_id: data['participant_id'] = participant_id
+            if invite_id: data['invite_id'] = invite_id
+            self.client.table('enterprise_activity_log').insert(data).execute()
+        except Exception as e:
+            logger.error(f"Failed to log enterprise activity: {e}")
+
+    def get_enterprise_participants(self, org_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            # We want to join with assessment_sessions to get the latest completion data
+            res = self.client.table('assessment_participants').select(
+                '*, enterprise_assessment_sessions(*), enterprise_character_cards(character_card, personality_card)'
+            ).eq('organization_id', org_id).order('created_at', desc=True).execute()
+            return {'success': True, 'participants': res.data or []}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def get_enterprise_participant_details(self, org_id, participant_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            res = self.client.table('assessment_participants').select(
+                '*, enterprise_assessment_sessions(*), enterprise_character_cards(*), enterprise_personality_analysis(*)'
+            ).eq('organization_id', org_id).eq('id', participant_id).execute()
+            if res.data: return {'success': True, 'participant': res.data[0]}
+            return {'success': False, 'error': 'Participant not found'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def delete_participant(self, org_id, participant_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            # First get the invite_id before deleting
+            p_data = self.client.table('assessment_participants').select('invite_id').eq('id', participant_id).execute()
+            
+            res = self.client.table('assessment_participants').delete().eq('organization_id', org_id).eq('id', participant_id).execute()
+            
+            # If deleted, also delete the invite to fully remove the result
+            if p_data.data and p_data.data[0].get('invite_id'):
+                invite_id = p_data.data[0]['invite_id']
+                self.client.table('enterprise_invites').delete().eq('id', invite_id).execute()
+                
+            if hasattr(res, 'data'):
+                return {'success': True}
+            return {'success': False, 'error': 'Failed to delete participant'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def get_enterprise_overview(self, org_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            participants = self.client.table('assessment_participants').select('*', count='exact').eq('organization_id', org_id).execute()
+            completed = self.client.table('assessment_participants').select('*', count='exact').eq('organization_id', org_id).eq('status', 'completed').execute()
+            invites = self.client.table('enterprise_invites').select('*', count='exact').eq('organization_id', org_id).eq('status', 'pending').execute()
+            started = self.client.table('assessment_participants').select('*', count='exact').eq('organization_id', org_id).eq('status', 'started').execute()
+            activities = self.client.table('enterprise_activity_log').select('*').eq('organization_id', org_id).order('created_at', desc=True).limit(5).execute()
+            
+            return {
+                'success': True,
+                'overview': {
+                    'total_participants': participants.count if hasattr(participants, 'count') else len(participants.data),
+                    'completed_assessments': completed.count if hasattr(completed, 'count') else len(completed.data),
+                    'pending_invites': invites.count if hasattr(invites, 'count') else len(invites.data),
+                    'started_assessments': started.count if hasattr(started, 'count') else len(started.data),
+                    'recent_activity': activities.data or []
+                }
+            }
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def update_participant_details(self, org_id, participant_id, name, dept, role_title, participant_type):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            update_data = {}
+            if name is not None: update_data['name'] = name
+            if dept is not None: update_data['department'] = dept
+            if role_title is not None: update_data['role_title'] = role_title
+            if participant_type is not None: update_data['participant_type'] = participant_type
+            
+            res = self.client.table('assessment_participants').update(update_data).eq('organization_id', org_id).eq('id', participant_id).execute()
+            
+            # Also update invite if name or participant_type or department/role changed
+            p_data = self.client.table('assessment_participants').select('invite_id').eq('id', participant_id).execute()
+            if p_data.data and p_data.data[0].get('invite_id'):
+                invite_id = p_data.data[0]['invite_id']
+                invite_update = {}
+                if name is not None: invite_update['name'] = name
+                if dept is not None: invite_update['department'] = dept
+                if role_title is not None: invite_update['role_title'] = role_title
+                if participant_type is not None: invite_update['participant_type'] = participant_type
+                self.client.table('enterprise_invites').update(invite_update).eq('id', invite_id).execute()
+                
+            if hasattr(res, 'data'):
+                return {'success': True}
+            return {'success': False, 'error': 'Failed to update participant'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+
+
+
 # Global database instance for application-wide use
 application_database = Database()

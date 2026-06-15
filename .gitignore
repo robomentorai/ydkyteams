@@ -49,3 +49,9 @@ yarn-error.log*
 .idea/
 *.swp
 *.swo
+
+# Project specific
+uploads/
+test_image.jpg
+scratch/
+scratch.py
