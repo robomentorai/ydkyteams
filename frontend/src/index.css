@@ -22,8 +22,20 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #0F1020;
-  /* Matches shared.css --gradient-bottom */
+  background-color: var(--background);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
 /* Code elements styling */

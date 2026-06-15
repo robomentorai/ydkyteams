@@ -12,6 +12,7 @@ import random
 import json
 import re
 import logging
+import threading
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
 
@@ -1880,6 +1881,296 @@ def seed_coach_memory():
         logger.error(f"seed_coach_memory route error: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
 
+
+# ==========================================
+# ENTERPRISE ROUTES
+# ==========================================
+
+@app.route('/api/enterprise/admin/me', methods=['GET'])
+def get_enterprise_admin_profile():
+    clerk_id = request.args.get('clerk_id')
+    if not clerk_id: return jsonify({'error': 'Unauthorized'}), 401
+    result = user_db.get_enterprise_admin(clerk_id)
+    return jsonify(result), 200 if result['success'] else 403
+
+@app.route('/api/enterprise/invites', methods=['POST'])
+def create_enterprise_invite():
+    data = request.json
+    result = user_db.create_enterprise_invite(
+        data.get('organization_id'), data.get('admin_id'),
+        data.get('email'), data.get('name'), data.get('participant_type'),
+        data.get('department'), data.get('location'), data.get('role_title'),
+        data.get('tags')
+    )
+    if result['success']:
+        user_db.log_enterprise_activity(
+            data.get('organization_id'), 'invite_created', f"Invite created for {data.get('email')}", 
+            admin_id=data.get('admin_id'), invite_id=result['invite']['id']
+        )
+    return jsonify(result), 200 if result['success'] else 500
+
+@app.route('/api/enterprise/invites', methods=['GET'])
+def get_enterprise_invites():
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    return jsonify(user_db.get_enterprise_invites(org_id))
+
+@app.route('/api/enterprise/invites/<invite_id>/cancel', methods=['POST'])
+def cancel_enterprise_invite(invite_id):
+    org_id = request.json.get('organization_id')
+    result = user_db.update_invite_status(invite_id, 'cancelled')
+    if result['success']:
+        user_db.log_enterprise_activity(org_id, 'invite_cancelled', 'Invite cancelled', invite_id=invite_id)
+    return jsonify(result), 200 if result['success'] else 500
+
+@app.route('/api/enterprise/assessment/<token>', methods=['GET'])
+def validate_enterprise_invite(token):
+    result = user_db.get_invite_by_token(token)
+    if not result['success']: return jsonify(result), 404
+    invite = result['invite']
+    safe_data = {
+        'success': True,
+        'organization_name': invite.get('organization_name'),
+        'organization_id': invite.get('organization_id'),
+        'participant_email': invite.get('email'),
+        'participant_name': invite.get('name'),
+        'participant_type': invite.get('participant_type'),
+        'status': invite.get('status'),
+        'is_valid': invite.get('status') in ['pending', 'opened'],
+        'is_completed': invite.get('status') == 'completed',
+        'is_expired': invite.get('status') in ['expired', 'cancelled']
+    }
+    return jsonify(safe_data)
+
+@app.route('/api/enterprise/assessment/<token>/opened', methods=['POST'])
+def mark_enterprise_invite_opened(token):
+    invite = user_db.get_invite_by_token(token)
+    if invite['success'] and invite['invite']['status'] == 'pending':
+        user_db.update_invite_status(invite['invite']['id'], 'opened')
+    return jsonify({'success': True})
+
+@app.route('/api/enterprise/assessment/<token>/start', methods=['POST'])
+def start_enterprise_assessment(token):
+    invite_res = user_db.get_invite_by_token(token)
+    if not invite_res['success']: return jsonify({'error': 'Invalid token'}), 404
+    invite = invite_res['invite']
+    
+    if invite['status'] not in ['pending', 'opened', 'started']:
+        return jsonify({'error': 'Invite no longer valid'}), 400
+
+    data = request.json
+    org_id = invite['organization_id']
+    invite_id = invite['id']
+    
+    # Create or update participant
+    p_res = user_db.create_assessment_participant(
+        org_id, invite_id, data.get('email', invite['email']), 
+        data.get('name', invite['name']), invite['participant_type'],
+        invite['department'], invite['location'], invite['role_title'], invite['tags']
+    )
+    if not p_res['success']: return jsonify(p_res), 500
+    p_id = p_res['participant']['id']
+    
+    user_db.update_invite_status(invite_id, 'started')
+    
+    # Create session
+    s_res = user_db.create_enterprise_session(org_id, p_id, invite_id)
+    if not s_res['success']: return jsonify(s_res), 500
+    
+    # Create test session memory
+    test_session = create_test_session()
+    
+    user_db.log_enterprise_activity(org_id, 'assessment_started', f"Assessment started by {invite['email']}", participant_id=p_id, invite_id=invite_id)
+    
+    return jsonify({
+        'success': True,
+        'participant_id': p_id,
+        'session_uuid': s_res['session']['session_id'],
+        'test_session_id': test_session['session_id'],
+        'question': test_session['questions'][0],
+        'progress': {'current': 1, 'total': test_session['total_questions'], 'percentage': round((1 / test_session['total_questions']) * 100)}
+    })
+
+@app.route('/api/enterprise/assessment/<token>/answer', methods=['POST'])
+def submit_enterprise_answer(token):
+    data = request.json
+    session_id = data.get('test_session_id')
+    option_id = data.get('option_id')
+    
+    session = get_test_session(session_id)
+    if not session: return jsonify({'error': 'Session not found'}), 404
+    if session['is_completed']: return jsonify({'error': 'Session already completed'}), 400
+    
+    current_question = session['questions'][session['current_question_index']]
+    selected_option = next((opt for opt in current_question['answer_options'] if opt['id'] == option_id), None)
+    if not selected_option: return jsonify({'error': 'Invalid option'}), 400
+    
+    updated_session = record_test_response(
+        session_id, current_question['id'], option_id,
+        selected_option['brain_dominance_type'], selected_option['score_value'],
+        selected_option['personality_traits'], current_question['scoring_weight'],
+        question_details=current_question, selected_option_details=selected_option
+    )
+    
+    resp = {'success': True, 'session_completed': updated_session['is_completed']}
+    
+    if updated_session['is_completed']:
+        user_responses = [{
+            'brain_dominance_type': r['brain_dominance_type'], 'score_value': r['score_value'],
+            'scoring_weight': r['scoring_weight'], 'personality_traits': r['personality_traits']
+        } for r in updated_session['user_responses']]
+        
+        analysis = calculate_brain_dominance_results(user_responses)
+        resp['analysis'] = analysis
+        
+        # Save to enterprise session
+        session_uuid = data.get('session_uuid')
+        if session_uuid:
+            user_db.update_enterprise_session_answers(
+                session_uuid, updated_session['user_responses'], False, analysis
+            )
+    else:
+        resp['question'] = updated_session['questions'][updated_session['current_question_index']]
+        resp['progress'] = {
+            'current': updated_session['current_question_index'] + 1,
+            'total': updated_session['total_questions'],
+            'percentage': round(((updated_session['current_question_index'] + 1) / updated_session['total_questions']) * 100)
+        }
+        
+    return jsonify(resp)
+
+def process_handwriting_background(filepath, participant_id, brain_analysis, org_id, session_uuid):
+    """Background task to run the full LLM analysis to avoid blocking the frontend."""
+    with app.app_context():
+        try:
+            analyzer = HandwritingAnalyzer()
+            result = analyzer.analyze_handwriting(
+                user_data={'name': participant_id}, 
+                analysis_result=brain_analysis, 
+                image_path=filepath
+            )
+            
+            if not result.get('success', True):
+                logger.error(f"Background analysis failed: {result.get('error')}")
+                user_db.mark_analysis_failed(org_id, participant_id, session_uuid, result.get('error'))
+                return
+                
+            try:
+                clean_content = extract_json_string(result.get('analysis', '{}'))
+                monolithic_data = json.loads(clean_content)
+            except Exception:
+                monolithic_data = {}
+                
+            analysis_text = monolithic_data.get('analysis', '')
+            cards = monolithic_data.get('cards_data', {})
+            
+            provider = os.getenv('LLM_PROVIDER', 'gemini')
+            model = analyzer.config.GEMINI_MODEL if provider == 'gemini' else analyzer.config.OPENAI_VISION_MODEL
+            
+            user_db.save_enterprise_analysis(
+                org_id, participant_id, session_uuid, analysis_text, 
+                result.get('analysis', ''), provider, model
+            )
+            
+            user_db.save_enterprise_character_cards(
+                org_id, participant_id, session_uuid,
+                cards.get('personality_card'), cards.get('character_card'), cards.get('growth_card'), cards
+            )
+            
+            # If successful, remove any previous failure flags (by removing error_message and analysis_failed)
+            # Actually, save_enterprise_character_cards will overwrite raw_cards_json since it does upsert, so we are good!
+                    
+        except Exception as e:
+            import traceback
+            logger.error(f"Background handwriting task failed: {str(e)}")
+            logger.error(traceback.format_exc())
+            user_db.mark_analysis_failed(org_id, participant_id, session_uuid, str(e))
+        finally:
+            if os.path.exists(filepath): os.remove(filepath)
+
+
+@app.route('/api/enterprise/assessment/<token>/handwriting', methods=['POST'])
+def submit_enterprise_handwriting(token):
+    try:
+        if 'image' not in request.files: return jsonify({'error': 'No image uploaded'}), 400
+        
+        invite_res = user_db.get_invite_by_token(token)
+        if not invite_res['success']: return jsonify({'error': 'Invalid token'}), 404
+        
+        org_id = invite_res['invite']['organization_id']
+        participant_id = request.form.get('participant_id')
+        session_uuid = request.form.get('session_uuid')
+        brain_analysis = json.loads(request.form.get('brain_analysis', '{}'))
+        
+        image_file = request.files['image']
+        filename = secure_filename(f"enterprise_{uuid.uuid4()}_{image_file.filename}")
+        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        image_file.save(filepath)
+        
+        # 1. Quick Validation
+        analyzer = HandwritingAnalyzer()
+        is_handwriting = analyzer.validate_is_handwriting(filepath)
+        
+        if not is_handwriting:
+            if os.path.exists(filepath): os.remove(filepath)
+            return jsonify({'error': 'No handwriting detected. Please upload a clear photo of handwritten text.'}), 400
+            
+        # 2. Start Background Task
+        thread = threading.Thread(
+            target=process_handwriting_background,
+            args=(filepath, participant_id, brain_analysis, org_id, session_uuid)
+        )
+        thread.start()
+        
+        # 3. Update Status and Return Success
+        user_db.update_enterprise_session_answers(session_uuid, [], True)
+        user_db.update_invite_status(invite_res['invite']['id'], 'completed')
+        user_db.update_participant_status(participant_id, 'completed')
+        user_db.log_enterprise_activity(org_id, 'assessment_completed', 'Assessment completed', participant_id=participant_id, invite_id=invite_res['invite']['id'])
+        
+        return jsonify({'success': True, 'message': 'Handwriting validated. Full analysis running in background.'})
+        
+    except Exception as e:
+        logger.error(f"Enterprise handwriting error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/enterprise/participants', methods=['GET'])
+def get_enterprise_participants():
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    return jsonify(user_db.get_enterprise_participants(org_id))
+
+@app.route('/api/enterprise/participants/<participant_id>', methods=['GET'])
+def get_enterprise_participant_detail(participant_id):
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    return jsonify(user_db.get_enterprise_participant_details(org_id, participant_id))
+
+@app.route('/api/enterprise/participants/<participant_id>', methods=['DELETE'])
+def delete_enterprise_participant(participant_id):
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    return jsonify(user_db.delete_participant(org_id, participant_id))
+
+@app.route('/api/enterprise/participants/<participant_id>', methods=['PATCH'])
+def update_enterprise_participant(participant_id):
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    
+    data = request.json or {}
+    name = data.get('name')
+    dept = data.get('department')
+    role_title = data.get('role_title')
+    participant_type = data.get('participant_type')
+    
+    res = user_db.update_participant_details(org_id, participant_id, name, dept, role_title, participant_type)
+    return jsonify(res)
+
+@app.route('/api/enterprise/overview', methods=['GET'])
+def get_enterprise_overview():
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    return jsonify(user_db.get_enterprise_overview(org_id))
 
 @app.errorhandler(404)
 def not_found(error):

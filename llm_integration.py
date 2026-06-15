@@ -212,7 +212,18 @@ Return ONLY valid JSON. No markdown formatting."""
         # Only add handwriting image if image_path is provided
         if image_path:
             analysis_data['handwriting_image'] = self.encode_image_to_base64(image_path)
-        
+            
+            # Determine mime type from extension
+            ext = os.path.splitext(image_path)[1].lower()
+            if ext in ['.png']:
+                analysis_data['mime_type'] = 'image/png'
+            elif ext in ['.webp']:
+                analysis_data['mime_type'] = 'image/webp'
+            elif ext in ['.heic']:
+                analysis_data['mime_type'] = 'image/heic'
+            else:
+                analysis_data['mime_type'] = 'image/jpeg'
+                
         return analysis_data
     
     def call_openai_vision(self, analysis_data: Dict, system_prompt: str, task_type: str = 'vision') -> Dict:
@@ -337,7 +348,7 @@ Return ONLY valid JSON. No markdown formatting."""
                     {"text": text_prompt},
                     {
                         "inline_data": {
-                            "mime_type": "image/jpeg",
+                            "mime_type": analysis_data.get('mime_type', 'image/jpeg'),
                             "data": analysis_data['handwriting_image']
                         }
                     }
@@ -345,8 +356,7 @@ Return ONLY valid JSON. No markdown formatting."""
             }],
             "generationConfig": {
                 "temperature": 0.1,
-                "maxOutputTokens": 16384,
-                "responseMimeType": "application/json"
+                "maxOutputTokens": 16384
             }
         }
         try:
@@ -372,11 +382,12 @@ Return ONLY valid JSON. No markdown formatting."""
             }
             
         except requests.exceptions.RequestException as e:
-            logger.error(f"Gemini API request failed: {str(e)}")
+            err_text = getattr(e.response, 'text', '') if hasattr(e, 'response') else ''
+            logger.error(f"Gemini API request failed: {str(e)} - {err_text}")
             return {
                 'success': False,
                 'provider': 'gemini', 
-                'error': str(e),
+                'error': f"{str(e)} - {err_text}",
                 'timestamp': datetime.now().isoformat()
             }
     
@@ -427,6 +438,28 @@ Return ONLY valid JSON. No markdown formatting."""
                 'error': str(e),
                 'timestamp': datetime.now().isoformat()
             }
+
+    def validate_is_handwriting(self, image_path: str) -> bool:
+        """Quickly validate if the image contains handwriting."""
+        try:
+            analysis_data = {
+                'handwriting_image': self.encode_image_to_base64(image_path), 
+                'user_metadata': {}
+            }
+            system_prompt = "You are an image validation AI. Check if the provided image contains handwritten text. Do not analyze the handwriting. Return ONLY valid JSON: {\"is_handwriting\": true} or {\"is_handwriting\": false}."
+            
+            if self.provider.lower() == 'openai':
+                result = self.call_openai_vision(analysis_data, system_prompt, 'vision')
+            else:
+                result = self.call_gemini_vision(analysis_data, system_prompt)
+                
+            if result.get('success'):
+                data = parse_llm_json(result['analysis'])
+                return data.get('is_handwriting', False)
+            return False
+        except Exception as e:
+            logger.error(f"Handwriting validation failed: {str(e)}")
+            return False
 
 
 def get_available_providers() -> List[str]:
