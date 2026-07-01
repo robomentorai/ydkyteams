@@ -14,13 +14,20 @@ import { AssessmentTestPage } from './enterprise/pages/AssessmentTestPage';
 import { AssessmentHandwritingPage } from './enterprise/pages/AssessmentHandwritingPage';
 import { AssessmentCompletePage } from './enterprise/pages/AssessmentCompletePage';
 
-import { AdminProvider } from './enterprise/hooks/AdminContext';
+import { AdminProvider, AdminRouteGuard } from './enterprise/hooks/AdminContext';
+import { SelectOrganizationPage } from './enterprise/pages/SelectOrganizationPage';
 
-const ProtectedAdminRoute = ({ children }) => {
+const ProtectedAdminRoute = ({ children, selectOrgFlow }) => {
     const { isSignedIn, isLoaded } = useAuth();
     if (!isLoaded) return <div style={{ background: '#111827', height: '100vh' }}></div>;
     if (!isSignedIn) return <Navigate to="/login" />;
-    return <AdminProvider>{children}</AdminProvider>;
+    return (
+        <AdminProvider>
+            <AdminRouteGuard selectOrgFlow={selectOrgFlow}>
+                {children}
+            </AdminRouteGuard>
+        </AdminProvider>
+    );
 };
 
 function App() {
@@ -32,6 +39,7 @@ function App() {
                 <Route path="/" element={<Navigate to="/login" />} />
 
                 {/* Admin Dashboard */}
+                <Route path="/admin/select-organization" element={<ProtectedAdminRoute selectOrgFlow><SelectOrganizationPage /></ProtectedAdminRoute>} />
                 <Route path="/admin/overview" element={<ProtectedAdminRoute><OverviewPage /></ProtectedAdminRoute>} />
                 <Route path="/admin/invites" element={<ProtectedAdminRoute><InviteCenterPage /></ProtectedAdminRoute>} />
                 <Route path="/admin/employees" element={<ProtectedAdminRoute><EmployeesPage /></ProtectedAdminRoute>} />
