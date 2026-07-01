@@ -1889,9 +1889,31 @@ def seed_coach_memory():
 @app.route('/api/enterprise/admin/me', methods=['GET'])
 def get_enterprise_admin_profile():
     clerk_id = request.args.get('clerk_id')
+    organization_id = request.args.get('organization_id')
     if not clerk_id: return jsonify({'error': 'Unauthorized'}), 401
-    result = user_db.get_enterprise_admin(clerk_id)
+    result = user_db.get_enterprise_admin(clerk_id, organization_id)
     return jsonify(result), 200 if result['success'] else 403
+
+@app.route('/api/enterprise/admin/organizations', methods=['GET'])
+def get_enterprise_admin_organizations():
+    clerk_id = request.args.get('clerk_id')
+    if not clerk_id: return jsonify({'error': 'Unauthorized'}), 401
+    result = user_db.get_enterprise_admins_for_clerk(clerk_id)
+    return jsonify(result), 200 if result['success'] else 500
+
+@app.route('/api/enterprise/admin/organizations', methods=['POST'])
+def create_enterprise_admin_organization():
+    data = request.json or {}
+    clerk_id = data.get('clerk_id')
+    org_name = data.get('name')
+    admin_email = data.get('admin_email')
+    admin_name = data.get('admin_name')
+    
+    if not clerk_id or not org_name:
+        return jsonify({'success': False, 'error': 'clerk_id and organization name are required'}), 400
+        
+    result = user_db.create_enterprise_organization(clerk_id, org_name, admin_email, admin_name)
+    return jsonify(result), 200 if result['success'] else 500
 
 @app.route('/api/enterprise/invites', methods=['POST'])
 def create_enterprise_invite():

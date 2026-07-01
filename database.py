@@ -1123,15 +1123,71 @@ class Database:
 
     # --- Enterprise Methods ---
 
-    def get_enterprise_admin(self, clerk_id):
+    def get_enterprise_admin(self, clerk_id, organization_id=None):
         if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
         try:
-            res = self.client.table('enterprise_admins').select('*, organizations(name)').eq('clerk_id', clerk_id).execute()
+            query = self.client.table('enterprise_admins').select('*, organizations(name)').eq('clerk_id', clerk_id)
+            if organization_id:
+                query = query.eq('organization_id', organization_id)
+            res = query.execute()
             if res.data:
                 admin = res.data[0]
                 admin['organization_name'] = admin['organizations']['name'] if admin.get('organizations') else None
                 return {'success': True, 'admin': admin}
             return {'success': False, 'error': 'Admin not found'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def get_enterprise_admins_for_clerk(self, clerk_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            res = self.client.table('enterprise_admins').select('*, organizations(name)').eq('clerk_id', clerk_id).execute()
+            admins = []
+            for row in (res.data or []):
+                org_name = row['organizations']['name'] if row.get('organizations') else 'Unknown'
+                admins.append({
+                    'id': row['id'],
+                    'organization_id': row['organization_id'],
+                    'organization_name': org_name,
+                    'clerk_id': row['clerk_id'],
+                    'email': row.get('email'),
+                    'name': row.get('name'),
+                    'role': row.get('role', 'admin')
+                })
+            return {'success': True, 'organizations': admins}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def create_enterprise_organization(self, clerk_id, org_name, admin_email=None, admin_name=None):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            import re
+            org_slug = re.sub(r'[^a-z0-9\-]', '', org_name.lower().replace(' ', '-'))
+            res_org = self.client.table('organizations').insert({'name': org_name, 'slug': org_slug}).execute()
+            if not getattr(res_org, 'data', None):
+                # Try with unique slug suffix
+                unique_slug = f"{org_slug}-{str(uuid.uuid4())[:8]}"
+                res_org = self.client.table('organizations').insert({'name': org_name, 'slug': unique_slug}).execute()
+                if not getattr(res_org, 'data', None):
+                    return {'success': False, 'error': 'Failed to create organization'}
+            
+            org = res_org.data[0]
+            org_id = org['id']
+            
+            admin_data = {
+                'organization_id': org_id,
+                'clerk_id': clerk_id,
+                'email': admin_email,
+                'name': admin_name,
+                'role': 'owner'
+            }
+            res_admin = self.client.table('enterprise_admins').insert(admin_data).execute()
+            if getattr(res_admin, 'data', None):
+                admin = res_admin.data[0]
+                admin['organization_name'] = org['name']
+                self.log_enterprise_activity(org_id, 'organization_created', f"Organization '{org_name}' created", admin_id=admin['id'])
+                return {'success': True, 'admin': admin, 'organization': org}
+            return {'success': False, 'error': 'Failed to associate admin with organization'}
         except Exception as e:
             return {'success': False, 'error': str(e)}
 
