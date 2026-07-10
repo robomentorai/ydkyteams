@@ -13,6 +13,10 @@ import { AssessmentLandingPage } from './enterprise/pages/AssessmentLandingPage'
 import { AssessmentTestPage } from './enterprise/pages/AssessmentTestPage';
 import { AssessmentHandwritingPage } from './enterprise/pages/AssessmentHandwritingPage';
 import { AssessmentCompletePage } from './enterprise/pages/AssessmentCompletePage';
+import { AnalyticsPage } from './enterprise/pages/AnalyticsPage';
+import { InsightsPage } from './enterprise/pages/InsightsPage';
+import { ReportsPage } from './enterprise/pages/ReportsPage';
+import { SettingsPage } from './enterprise/pages/SettingsPage';
 
 import { AdminProvider, AdminRouteGuard } from './enterprise/hooks/AdminContext';
 import { SelectOrganizationPage } from './enterprise/pages/SelectOrganizationPage';
@@ -44,6 +48,10 @@ function App() {
                 <Route path="/admin/invites" element={<ProtectedAdminRoute><InviteCenterPage /></ProtectedAdminRoute>} />
                 <Route path="/admin/employees" element={<ProtectedAdminRoute><EmployeesPage /></ProtectedAdminRoute>} />
                 <Route path="/admin/employees/:id" element={<ProtectedAdminRoute><ParticipantDetailPage /></ProtectedAdminRoute>} />
+                <Route path="/admin/analytics" element={<ProtectedAdminRoute><AnalyticsPage /></ProtectedAdminRoute>} />
+                <Route path="/admin/insights" element={<ProtectedAdminRoute><InsightsPage /></ProtectedAdminRoute>} />
+                <Route path="/admin/reports" element={<ProtectedAdminRoute><ReportsPage /></ProtectedAdminRoute>} />
+                <Route path="/admin/settings" element={<ProtectedAdminRoute><SettingsPage /></ProtectedAdminRoute>} />
 
                 {/* Participant Assessment Flow (No Auth Required) */}
                 <Route path="/assessment/:token" element={<AssessmentLandingPage />} />

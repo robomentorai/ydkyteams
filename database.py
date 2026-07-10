@@ -1214,13 +1214,21 @@ class Database:
         except Exception as e:
             return {'success': False, 'error': str(e)}
 
-    def get_enterprise_invites(self, org_id):
+    def get_enterprise_invites(self, org_id, status=None, participant_type=None, department=None, location=None, role_title=None, tag=None):
         if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
         try:
             res = self.client.table('enterprise_invites').select('*').eq('organization_id', org_id).order('created_at', desc=True).execute()
-            return {'success': True, 'invites': res.data or []}
+            invites = res.data or []
+            if status: invites = [i for i in invites if i.get('status') == status]
+            if participant_type: invites = [i for i in invites if i.get('participant_type') == participant_type]
+            if department: invites = [i for i in invites if i.get('department') == department]
+            if location: invites = [i for i in invites if i.get('location') == location]
+            if role_title: invites = [i for i in invites if i.get('role_title') == role_title]
+            if tag: invites = [i for i in invites if tag in (i.get('tags') or [])]
+            return {'success': True, 'invites': invites}
         except Exception as e:
             return {'success': False, 'error': str(e)}
+
 
     def get_invite_by_token(self, token):
         if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
@@ -1284,7 +1292,7 @@ class Database:
         except Exception as e:
             return {'success': False, 'error': str(e)}
 
-    def create_enterprise_session(self, org_id, participant_id, invite_id):
+    def create_enterprise_session(self, org_id, participant_id, invite_id, session_id=None):
         if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
         try:
             # Check if exists
@@ -1292,7 +1300,8 @@ class Database:
             if existing.data:
                 return {'success': True, 'session': existing.data[0]}
                 
-            session_id = str(uuid.uuid4())
+            if not session_id:
+                session_id = str(uuid.uuid4())
             data = {
                 'organization_id': org_id,
                 'participant_id': participant_id,
@@ -1304,6 +1313,7 @@ class Database:
             return {'success': False, 'error': 'Failed to create session'}
         except Exception as e:
             return {'success': False, 'error': str(e)}
+
 
     def update_enterprise_session_answers(self, session_id, answers, completed=False, brain_result=None):
         if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
@@ -1433,16 +1443,24 @@ class Database:
         except Exception as e:
             logger.error(f"Failed to log enterprise activity: {e}")
 
-    def get_enterprise_participants(self, org_id):
+    def get_enterprise_participants(self, org_id, status=None, participant_type=None, department=None, location=None, role_title=None, tag=None):
         if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
         try:
             # We want to join with assessment_sessions to get the latest completion data
             res = self.client.table('assessment_participants').select(
                 '*, enterprise_assessment_sessions(*), enterprise_character_cards(character_card, personality_card)'
             ).eq('organization_id', org_id).order('created_at', desc=True).execute()
-            return {'success': True, 'participants': res.data or []}
+            participants = res.data or []
+            if status: participants = [p for p in participants if p.get('status') == status]
+            if participant_type: participants = [p for p in participants if p.get('participant_type') == participant_type]
+            if department: participants = [p for p in participants if p.get('department') == department]
+            if location: participants = [p for p in participants if p.get('location') == location]
+            if role_title: participants = [p for p in participants if p.get('role_title') == role_title]
+            if tag: participants = [p for p in participants if tag in (p.get('tags') or [])]
+            return {'success': True, 'participants': participants}
         except Exception as e:
             return {'success': False, 'error': str(e)}
+
 
     def get_enterprise_participant_details(self, org_id, participant_id):
         if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
@@ -1483,6 +1501,41 @@ class Database:
             started = self.client.table('assessment_participants').select('*', count='exact').eq('organization_id', org_id).eq('status', 'started').execute()
             activities = self.client.table('enterprise_activity_log').select('*').eq('organization_id', org_id).order('created_at', desc=True).limit(5).execute()
             
+            # Fetch sessions to compute persona distribution & average brain balance
+            sessions_res = self.client.table('enterprise_assessment_sessions').select('archetype, left_brain_score, right_brain_score').eq('organization_id', org_id).eq('status', 'completed').execute()
+            sessions = sessions_res.data or []
+            
+            persona_dist = {}
+            left_sum = 0
+            right_sum = 0
+            completed_count = 0
+            for s in sessions:
+                arch = s.get('archetype')
+                if arch:
+                    persona_dist[arch] = persona_dist.get(arch, 0) + 1
+                left = s.get('left_brain_score')
+                right = s.get('right_brain_score')
+                if left is not None and right is not None:
+                    left_sum += float(left)
+                    right_sum += float(right)
+                    completed_count += 1
+            
+            avg_left = round(left_sum / completed_count, 1) if completed_count > 0 else 50.0
+            avg_right = round(right_sum / completed_count, 1) if completed_count > 0 else 50.0
+            
+            # Fetch participants to compute department completion summary
+            participants_data_res = self.client.table('assessment_participants').select('department, status').eq('organization_id', org_id).execute()
+            participants_list = participants_data_res.data or []
+            dept_stats = {}
+            for p in participants_list:
+                dept = p.get('department') or 'Unassigned'
+                status = p.get('status')
+                if dept not in dept_stats:
+                    dept_stats[dept] = {'total': 0, 'completed': 0}
+                dept_stats[dept]['total'] += 1
+                if status == 'completed':
+                    dept_stats[dept]['completed'] += 1
+            
             return {
                 'success': True,
                 'overview': {
@@ -1490,9 +1543,16 @@ class Database:
                     'completed_assessments': completed.count if hasattr(completed, 'count') else len(completed.data),
                     'pending_invites': invites.count if hasattr(invites, 'count') else len(invites.data),
                     'started_assessments': started.count if hasattr(started, 'count') else len(started.data),
-                    'recent_activity': activities.data or []
+                    'recent_activity': activities.data or [],
+                    'persona_distribution': persona_dist,
+                    'average_brain_balance': {
+                        'left_percentage': avg_left,
+                        'right_percentage': avg_right
+                    },
+                    'department_completion_summary': dept_stats
                 }
             }
+
         except Exception as e:
             return {'success': False, 'error': str(e)}
 

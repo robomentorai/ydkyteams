@@ -1935,7 +1935,39 @@ def create_enterprise_invite():
 def get_enterprise_invites():
     org_id = request.args.get('organization_id')
     if not org_id: return jsonify({'error': 'Organization ID required'}), 400
-    return jsonify(user_db.get_enterprise_invites(org_id))
+    
+    status = request.args.get('status')
+    participant_type = request.args.get('participant_type')
+    department = request.args.get('department')
+    location = request.args.get('location')
+    role_title = request.args.get('role_title') or request.args.get('role')
+    tag = request.args.get('tag') or request.args.get('tags')
+    
+    return jsonify(user_db.get_enterprise_invites(
+        org_id, status=status, participant_type=participant_type,
+        department=department, location=location, role_title=role_title, tag=tag
+    ))
+
+@app.route('/api/enterprise/invites/<invite_id>', methods=['GET'])
+def get_enterprise_invite_detail(invite_id):
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    res = user_db.client.table('enterprise_invites').select('*').eq('id', invite_id).eq('organization_id', org_id).execute()
+    if res.data:
+        return jsonify({'success': True, 'invite': res.data[0]})
+    return jsonify({'success': False, 'error': 'Invite not found'}), 404
+
+@app.route('/api/enterprise/invites/<invite_id>/resend', methods=['POST'])
+def resend_enterprise_invite(invite_id):
+    data = request.json or {}
+    org_id = data.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    res = user_db.client.table('enterprise_invites').select('*').eq('id', invite_id).eq('organization_id', org_id).execute()
+    if not res.data:
+        return jsonify({'success': False, 'error': 'Invite not found'}), 404
+    invite = res.data[0]
+    user_db.log_enterprise_activity(org_id, 'invite_resent', f"Invite resent to {invite['email']}", invite_id=invite_id)
+    return jsonify({'success': True, 'message': 'Invite resent successfully', 'invite': invite})
 
 @app.route('/api/enterprise/invites/<invite_id>/cancel', methods=['POST'])
 def cancel_enterprise_invite(invite_id):
@@ -1969,6 +2001,12 @@ def mark_enterprise_invite_opened(token):
     invite = user_db.get_invite_by_token(token)
     if invite['success'] and invite['invite']['status'] == 'pending':
         user_db.update_invite_status(invite['invite']['id'], 'opened')
+        user_db.log_enterprise_activity(
+            invite['invite']['organization_id'], 
+            'invite_opened', 
+            f"Invite opened by {invite['invite']['email']}", 
+            invite_id=invite['invite']['id']
+        )
     return jsonify({'success': True})
 
 @app.route('/api/enterprise/assessment/<token>/start', methods=['POST'])
@@ -1995,12 +2033,13 @@ def start_enterprise_assessment(token):
     
     user_db.update_invite_status(invite_id, 'started')
     
-    # Create session
-    s_res = user_db.create_enterprise_session(org_id, p_id, invite_id)
-    if not s_res['success']: return jsonify(s_res), 500
-    
     # Create test session memory
     test_session = create_test_session()
+    test_session_id = test_session['session_id']
+    
+    # Create session, passing the unified test_session_id
+    s_res = user_db.create_enterprise_session(org_id, p_id, invite_id, session_id=test_session_id)
+    if not s_res['success']: return jsonify(s_res), 500
     
     user_db.log_enterprise_activity(org_id, 'assessment_started', f"Assessment started by {invite['email']}", participant_id=p_id, invite_id=invite_id)
     
@@ -2008,10 +2047,56 @@ def start_enterprise_assessment(token):
         'success': True,
         'participant_id': p_id,
         'session_uuid': s_res['session']['session_id'],
-        'test_session_id': test_session['session_id'],
+        'test_session_id': test_session_id,
         'question': test_session['questions'][0],
         'progress': {'current': 1, 'total': test_session['total_questions'], 'percentage': round((1 / test_session['total_questions']) * 100)}
     })
+
+@app.route('/api/enterprise/assessment/<token>/question', methods=['GET'])
+def get_enterprise_assessment_question(token):
+    invite_res = user_db.get_invite_by_token(token)
+    if not invite_res['success']: return jsonify({'error': 'Invalid token'}), 404
+    invite = invite_res['invite']
+    
+    if invite['status'] not in ['pending', 'opened', 'started']:
+        return jsonify({'error': 'Invite no longer valid'}), 400
+        
+    res = user_db.client.table('enterprise_assessment_sessions').select('session_id').eq('invite_id', invite['id']).execute()
+    if not res.data:
+        return jsonify({'error': 'Session not started'}), 400
+        
+    session_id = res.data[0]['session_id']
+    test_session = get_test_session(session_id)
+    if not test_session:
+        return jsonify({'error': 'Test session not found'}), 404
+        
+    if test_session['is_completed']:
+        return jsonify({'error': 'Session already completed', 'completed': True}), 200
+        
+    current_question = test_session['questions'][test_session['current_question_index']]
+    return jsonify({
+        'success': True,
+        'question': current_question,
+        'progress': {
+            'current': test_session['current_question_index'] + 1,
+            'total': test_session['total_questions'],
+            'percentage': round(((test_session['current_question_index'] + 1) / test_session['total_questions']) * 100)
+        }
+    })
+
+@app.route('/api/enterprise/assessment/<token>/status', methods=['GET'])
+def get_enterprise_assessment_status(token):
+    invite_res = user_db.get_invite_by_token(token)
+    if not invite_res['success']: return jsonify({'error': 'Invalid token'}), 404
+    invite = invite_res['invite']
+    return jsonify({
+        'success': True,
+        'status': invite['status'],
+        'completed': invite['status'] == 'completed',
+        'started': invite['status'] == 'started',
+        'opened': invite['status'] == 'opened'
+    })
+
 
 @app.route('/api/enterprise/assessment/<token>/answer', methods=['POST'])
 def submit_enterprise_answer(token):
@@ -2160,7 +2245,18 @@ def submit_enterprise_handwriting(token):
 def get_enterprise_participants():
     org_id = request.args.get('organization_id')
     if not org_id: return jsonify({'error': 'Organization ID required'}), 400
-    return jsonify(user_db.get_enterprise_participants(org_id))
+    
+    status = request.args.get('status')
+    participant_type = request.args.get('participant_type')
+    department = request.args.get('department')
+    location = request.args.get('location')
+    role_title = request.args.get('role_title') or request.args.get('role')
+    tag = request.args.get('tag') or request.args.get('tags')
+    
+    return jsonify(user_db.get_enterprise_participants(
+        org_id, status=status, participant_type=participant_type,
+        department=department, location=location, role_title=role_title, tag=tag
+    ))
 
 @app.route('/api/enterprise/participants/<participant_id>', methods=['GET'])
 def get_enterprise_participant_detail(participant_id):
@@ -2193,6 +2289,26 @@ def get_enterprise_overview():
     org_id = request.args.get('organization_id')
     if not org_id: return jsonify({'error': 'Organization ID required'}), 400
     return jsonify(user_db.get_enterprise_overview(org_id))
+
+@app.route('/api/enterprise/activity', methods=['GET'])
+def get_enterprise_activity_log():
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    
+    limit = request.args.get('limit', default=50, type=int)
+    offset = request.args.get('offset', default=0, type=int)
+    
+    try:
+        res = user_db.client.table('enterprise_activity_log')\
+            .select('*')\
+            .eq('organization_id', org_id)\
+            .order('created_at', desc=True)\
+            .range(offset, offset + limit - 1)\
+            .execute()
+        return jsonify({'success': True, 'activities': res.data or []})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 
 @app.errorhandler(404)
 def not_found(error):
