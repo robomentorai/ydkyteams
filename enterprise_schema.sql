@@ -162,3 +162,71 @@ CREATE TRIGGER update_enterprise_assessment_sessions_modtime
 CREATE TRIGGER update_enterprise_character_cards_modtime
     BEFORE UPDATE ON enterprise_character_cards
     FOR EACH ROW EXECUTE PROCEDURE update_modified_column();
+
+-- Phase 2 Enterprise Database Migrations
+
+-- Table for caching AI-generated organization-level insights
+CREATE TABLE IF NOT EXISTS enterprise_insights (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE,
+    category TEXT NOT NULL CHECK (category IN ('synergy', 'csat', 'retention', 'hiring')),
+    insight_text TEXT NOT NULL,
+    metadata JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
+);
+
+-- Table for caching employee-to-employee compatibility/synergy reports
+CREATE TABLE IF NOT EXISTS enterprise_compatibility_reports (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE,
+    participant1_id UUID REFERENCES assessment_participants(id) ON DELETE CASCADE,
+    participant2_id UUID REFERENCES assessment_participants(id) ON DELETE CASCADE,
+    theme TEXT NOT NULL DEFAULT 'workplace',
+    score NUMERIC NOT NULL,
+    report_json JSONB NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
+);
+
+-- Triggers for updated_at tracking
+CREATE TRIGGER update_enterprise_insights_modtime
+    BEFORE UPDATE ON enterprise_insights
+    FOR EACH ROW EXECUTE PROCEDURE update_modified_column();
+
+CREATE TRIGGER update_enterprise_compatibility_reports_modtime
+    BEFORE UPDATE ON enterprise_compatibility_reports
+    FOR EACH ROW EXECUTE PROCEDURE update_modified_column();
+
+
+-- Phase 3 Role and Responsibility Matching
+-- Create enterprise_roles table
+CREATE TABLE IF NOT EXISTS public.enterprise_roles (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT,
+    requirements TEXT,
+    ideal_profile JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- Create enterprise_role_fit_reports table
+CREATE TABLE IF NOT EXISTS public.enterprise_role_fit_reports (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id TEXT NOT NULL,
+    role_id UUID REFERENCES public.enterprise_roles(id) ON DELETE CASCADE,
+    participant_id UUID REFERENCES public.assessment_participants(id) ON DELETE CASCADE,
+    fit_score INTEGER NOT NULL,
+    report_json JSONB DEFAULT '{}'::jsonb NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+    UNIQUE(role_id, participant_id)
+);
+
+-- Add indexes for performance optimization
+CREATE INDEX IF NOT EXISTS idx_enterprise_roles_org ON public.enterprise_roles(organization_id);
+CREATE INDEX IF NOT EXISTS idx_enterprise_role_fit_reports_org ON public.enterprise_role_fit_reports(organization_id);
+CREATE INDEX IF NOT EXISTS idx_enterprise_role_fit_reports_role ON public.enterprise_role_fit_reports(role_id);
+CREATE INDEX IF NOT EXISTS idx_enterprise_role_fit_reports_part ON public.enterprise_role_fit_reports(participant_id);
+
+

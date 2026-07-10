@@ -14,6 +14,7 @@ export const EmployeesPage = () => {
     const [filterLoc, setFilterLoc] = useState('');
     const [filterRole, setFilterRole] = useState('');
     const [filterTag, setFilterTag] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
 
     const { admin } = useAdmin();
     const navigate = useNavigate();
@@ -68,6 +69,7 @@ export const EmployeesPage = () => {
         setFilterLoc('');
         setFilterRole('');
         setFilterTag('');
+        setSearchTerm('');
     };
 
     return (
@@ -84,6 +86,7 @@ export const EmployeesPage = () => {
                     </div>
                     
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '15px' }}>
+                        <input type="text" placeholder="Search name/email/role..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} style={{ padding: '8px 10px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.08)', color: 'white', borderRadius: '6px', fontSize: '0.85rem' }} />
                         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} style={{ padding: '8px 10px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.08)', color: 'white', borderRadius: '6px', fontSize: '0.85rem' }}>
                             <option value="">All Statuses</option>
                             <option value="pending">Pending</option>
@@ -118,12 +121,26 @@ export const EmployeesPage = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {participants.length === 0 ? (
-                                <tr>
-                                    <td colSpan="6" style={{ padding: '30px', textAlign: 'center', color: 'var(--white-semi)' }}>No participants found.</td>
-                                </tr>
-                            ) : participants.map(p => {
-                                const session = p.enterprise_assessment_sessions?.[0];
+                            {(() => {
+                                const term = searchTerm.toLowerCase();
+                                const filtered = participants.filter(p => {
+                                    return (
+                                        (p.name || '').toLowerCase().includes(term) ||
+                                        (p.email || '').toLowerCase().includes(term) ||
+                                        (p.role_title || '').toLowerCase().includes(term)
+                                    );
+                                });
+
+                                if (filtered.length === 0) {
+                                    return (
+                                        <tr>
+                                            <td colSpan="6" style={{ padding: '30px', textAlign: 'center', color: 'var(--white-semi)' }}>No matching participants found.</td>
+                                        </tr>
+                                    );
+                                }
+
+                                return filtered.map(p => {
+                                    const session = p.enterprise_assessment_sessions?.[0];
                                 return (
                                     <tr 
                                         key={p.id} 
@@ -202,7 +219,8 @@ export const EmployeesPage = () => {
                                         </td>
                                     </tr>
                                 );
-                            })}
+                            });
+                        })()}
                         </tbody>
                     </table>
                 </div>

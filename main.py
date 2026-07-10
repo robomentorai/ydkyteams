@@ -2310,6 +2310,298 @@ def get_enterprise_activity_log():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
+@app.route('/api/enterprise/analytics', methods=['GET'])
+def get_enterprise_analytics_endpoint():
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    res = user_db.get_enterprise_analytics(org_id)
+    return jsonify(res)
+
+
+@app.route('/api/enterprise/insights', methods=['GET'])
+def get_enterprise_insights_endpoint():
+    org_id = request.args.get('organization_id')
+    if not org_id: return jsonify({'error': 'Organization ID required'}), 400
+    res = user_db.get_enterprise_insights(org_id)
+    return jsonify(res)
+
+
+@app.route('/api/enterprise/insights/generate', methods=['POST'])
+def generate_enterprise_insights_endpoint():
+    data = request.json or {}
+    org_id = data.get('organization_id')
+    category = data.get('category', 'synergy')
+    
+    if not org_id: return jsonify({'success': False, 'error': 'Organization ID required'}), 400
+    
+    # 1. Fetch organization name
+    try:
+        org_res = user_db.client.table('organizations').select('name').eq('id', org_id).execute()
+        org_name = org_res.data[0]['name'] if org_res.data else 'Enterprise'
+    except Exception:
+        org_name = 'Enterprise'
+        
+    # 2. Get analytics to feed the prompt
+    analytics_res = user_db.get_enterprise_analytics(org_id)
+    if not analytics_res.get('success'):
+        return jsonify({'success': False, 'error': 'Failed to compile organization analytics'}), 500
+        
+    analytics = analytics_res.get('analytics', {})
+    if analytics.get('completed_assessments', 0) == 0:
+        return jsonify({'success': False, 'error': 'No completed assessments found. Invite employees and have them complete the assessment first!'}), 400
+
+    # 3. Generate insights using LLM
+    from llm_integration import EnterpriseInsightsGenerator
+    provider = os.getenv('LLM_PROVIDER', 'gemini')
+    generator = EnterpriseInsightsGenerator(provider=provider)
+    result = generator.generate_insights(org_name, analytics, category)
+    
+    if result.get('success'):
+        # Save to DB/cache
+        save_res = user_db.save_enterprise_insight(
+            org_id=org_id,
+            category=category,
+            insight_text=result['insight_text'],
+            metadata={'provider': provider, 'generated_at': result['timestamp']}
+        )
+        result['saved'] = save_res.get('success', False)
+        if save_res.get('fallback'):
+            result['fallback'] = True
+            
+        # Log this admin action
+        user_db.log_enterprise_activity(
+            org_id=org_id,
+            event_type='insights_generated',
+            message=f"Generated executive AI insights for category: {category}"
+        )
+            
+    return jsonify(result)
+
+
+@app.route('/api/enterprise/compatibility/analyze', methods=['POST'])
+def analyze_enterprise_compatibility_endpoint():
+    data = request.json or {}
+    org_id = data.get('organization_id')
+    p1_id = data.get('participant1_id')
+    p2_id = data.get('participant2_id')
+    theme = data.get('theme', 'workplace')
+    
+    if not all([org_id, p1_id, p2_id]):
+        return jsonify({'success': False, 'error': 'Missing required fields'}), 400
+        
+    # 1. Fetch details of both participants
+    p1_details = user_db.get_enterprise_participant_details(org_id, p1_id)
+    p2_details = user_db.get_enterprise_participant_details(org_id, p2_id)
+    
+    if not p1_details or not p2_details:
+        return jsonify({'success': False, 'error': 'One or both participants not found'}), 404
+        
+    # 2. Extract profile components for CompatibilityAnalyzer
+    def extract_profile(p_details):
+        card_data = p_details.get('enterprise_character_cards')
+        char_card = {}
+        if card_data and len(card_data) > 0:
+            char_card = card_data[0].get('character_card') or {}
+            
+        sessions = p_details.get('enterprise_assessment_sessions')
+        session_info = {}
+        if sessions and len(sessions) > 0:
+            session_info = sessions[0]
+            
+        return {
+            'name': p_details.get('name'),
+            'department': p_details.get('department'),
+            'role_title': p_details.get('role_title'),
+            'archetype': session_info.get('archetype'),
+            'left_brain_score': session_info.get('left_brain_score'),
+            'right_brain_score': session_info.get('right_brain_score'),
+            'character_card': char_card
+        }
+        
+    profile1 = extract_profile(p1_details)
+    profile2 = extract_profile(p2_details)
+    
+    if not profile1.get('archetype') or not profile2.get('archetype'):
+        return jsonify({'success': False, 'error': 'Both participants must have completed their assessments'}), 400
+
+    # 3. Call CompatibilityAnalyzer
+    from llm_integration import CompatibilityAnalyzer
+    provider = os.getenv('LLM_PROVIDER', 'gemini')
+    analyzer = CompatibilityAnalyzer(provider=provider)
+    result = analyzer.analyze_compatibility(profile1, profile2, theme)
+    
+    if result.get('success'):
+        score = result['report'].get('compatibility_score', 0)
+        save_res = user_db.save_enterprise_compatibility_report(
+            org_id=org_id,
+            p1_id=p1_id,
+            p2_id=p2_id,
+            theme=theme,
+            score=score,
+            report_json=result['report']
+        )
+        result['saved'] = save_res.get('success', False)
+        if save_res.get('fallback'):
+            result['fallback'] = True
+            
+        # Log this action
+        user_db.log_enterprise_activity(
+            org_id=org_id,
+            event_type='compatibility_analyzed',
+            message=f"Analyzed synergy compatibility between {profile1['name']} and {profile2['name']}"
+        )
+            
+    return jsonify(result)
+
+
+@app.route('/api/enterprise/compatibility/latest', methods=['GET'])
+def get_enterprise_compatibility_latest_endpoint():
+    org_id = request.args.get('organization_id')
+    p1_id = request.args.get('participant1_id')
+    p2_id = request.args.get('participant2_id')
+    
+    if not all([org_id, p1_id, p2_id]):
+        return jsonify({'success': False, 'error': 'Missing required fields'}), 400
+        
+    res = user_db.get_latest_enterprise_compatibility_report(org_id, p1_id, p2_id)
+    return jsonify(res)
+
+
+@app.route('/api/enterprise/roles', methods=['GET', 'POST'])
+def enterprise_roles_endpoint():
+    if request.method == 'GET':
+        org_id = request.args.get('organization_id')
+        if not org_id:
+            return jsonify({'success': False, 'error': 'Missing organization_id'}), 400
+        res = user_db.get_enterprise_roles(org_id)
+        return jsonify(res)
+    else: # POST
+        data = request.json or {}
+        org_id = data.get('organization_id')
+        title = data.get('title')
+        description = data.get('description', '')
+        requirements = data.get('requirements', '')
+        ideal_profile = data.get('ideal_profile', {})
+        
+        if not all([org_id, title]):
+            return jsonify({'success': False, 'error': 'Missing required fields: organization_id, title'}), 400
+            
+        res = user_db.save_enterprise_role(org_id, title, description, requirements, ideal_profile)
+        if res.get('success'):
+            user_db.log_enterprise_activity(
+                org_id=org_id,
+                user_id='admin',
+                event_type='role_created',
+                message=f"Created custom role: {title}"
+            )
+        return jsonify(res)
+
+
+@app.route('/api/enterprise/roles/<role_id>', methods=['DELETE'])
+def enterprise_delete_role_endpoint(role_id):
+    org_id = request.args.get('organization_id')
+    if not org_id:
+        return jsonify({'success': False, 'error': 'Missing organization_id'}), 400
+    res = user_db.delete_enterprise_role(org_id, role_id)
+    if res.get('success'):
+        user_db.log_enterprise_activity(
+            org_id=org_id,
+            user_id='admin',
+            event_type='role_deleted',
+            message=f"Deleted custom role ID: {role_id}"
+        )
+    return jsonify(res)
+
+
+@app.route('/api/enterprise/roles/analyze-fit', methods=['POST'])
+def enterprise_analyze_role_fit_endpoint():
+    data = request.json or {}
+    org_id = data.get('organization_id')
+    role_id = data.get('role_id')
+    participant_id = data.get('participant_id')
+    provider = data.get('provider') or os.environ.get('LLM_PROVIDER', 'gemini')
+    
+    if not all([org_id, role_id, participant_id]):
+        return jsonify({'success': False, 'error': 'Missing required fields'}), 400
+        
+    part_res = user_db.get_participant_detail(participant_id, org_id)
+    if not part_res.get('success') or not part_res.get('participant'):
+        return jsonify({'success': False, 'error': 'Participant not found'}), 404
+        
+    participant = part_res['participant']
+    
+    if participant.get('status') != 'completed':
+        return jsonify({'success': False, 'error': 'Participant has not completed their assessment yet'}), 400
+        
+    session = participant.get('enterprise_assessment_sessions', [{}])[0] if participant.get('enterprise_assessment_sessions') else {}
+    card = participant.get('enterprise_character_cards', [{}])[0] if participant.get('enterprise_character_cards') else {}
+    
+    profile = {
+        'name': participant.get('name', 'Anonymous'),
+        'role_title': participant.get('role_title', ''),
+        'archetype': session.get('archetype', 'Unknown'),
+        'left_percentage': session.get('left_percentage', 50),
+        'right_percentage': session.get('right_percentage', 50),
+        'dominance': session.get('dominance', 'Balanced'),
+        'character_card': card.get('cards_data', {})
+    }
+    
+    roles_res = user_db.get_enterprise_roles(org_id)
+    roles = roles_res.get('roles', [])
+    role = next((r for r in roles if str(r.get('id')) == str(role_id)), None)
+    if not role:
+        return jsonify({'success': False, 'error': 'Role not found'}), 404
+        
+    from llm_integration import RoleFitAnalyzer
+    analyzer = RoleFitAnalyzer(provider=provider)
+    analysis_res = analyzer.analyze_fit(profile, role)
+    
+    if not analysis_res.get('success'):
+        return jsonify(analysis_res), 500
+        
+    fit_score = analysis_res.get('fit_score', 70)
+    save_res = user_db.save_enterprise_role_fit(
+        org_id=org_id,
+        role_id=role_id,
+        participant_id=participant_id,
+        fit_score=fit_score,
+        report_json=analysis_res
+    )
+    
+    if save_res.get('success'):
+        user_db.log_enterprise_activity(
+            org_id=org_id,
+            user_id='admin',
+            event_type='role_fit_evaluated',
+            message=f"Evaluated role fit for {profile['name']} as {role['title']} (Score: {fit_score}%)"
+        )
+        
+    return jsonify({
+        'success': True,
+        'fit_score': fit_score,
+        'report_json': analysis_res
+    })
+
+
+@app.route('/api/enterprise/roles/fits', methods=['GET'])
+def enterprise_get_role_fits_endpoint():
+    org_id = request.args.get('organization_id')
+    role_id = request.args.get('role_id')
+    participant_id = request.args.get('participant_id')
+    
+    if not org_id:
+        return jsonify({'success': False, 'error': 'Missing organization_id'}), 400
+        
+    if role_id and participant_id:
+        res = user_db.get_latest_enterprise_role_fit(org_id, role_id, participant_id)
+        return jsonify(res)
+    elif role_id:
+        res = user_db.get_enterprise_role_fits(org_id, role_id)
+        return jsonify(res)
+    else:
+        return jsonify({'success': False, 'error': 'Missing role_id'}), 400
+
+
 @app.errorhandler(404)
 def not_found(error):
     # For API routes, return JSON error
