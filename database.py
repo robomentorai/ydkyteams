@@ -1584,8 +1584,467 @@ class Database:
         except Exception as e:
             return {'success': False, 'error': str(e)}
 
+    def get_enterprise_analytics(self, org_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            # 1. Fetch all participants
+            p_res = self.client.table('assessment_participants').select('*').eq('organization_id', org_id).execute()
+            participants = p_res.data or []
+            
+            # 2. Fetch all completed sessions
+            s_res = self.client.table('enterprise_assessment_sessions').select('*').eq('organization_id', org_id).eq('status', 'completed').execute()
+            sessions = s_res.data or []
+            
+            # Build participant lookup map by participant_id
+            session_map = {}
+            for s in sessions:
+                p_id = s.get('participant_id')
+                if p_id:
+                    session_map[p_id] = s
+            
+            # 3. Grouping aggregates
+            depts = {}
+            locations = {}
+            roles = {}
+            personas = {}
+            cognitive_styles = {'left_dominant': 0, 'right_dominant': 0, 'balanced': 0}
+            
+            total_completions = len(sessions)
+            total_participants = len(participants)
+            
+            # Process completions and participants
+            for p in participants:
+                p_id = p['id']
+                dept = p.get('department') or 'Unassigned'
+                loc = p.get('location') or 'Remote'
+                role = p.get('role_title') or 'General Role'
+                status = p.get('status')
+                
+                # Retrieve session info if completed
+                session = session_map.get(p_id)
+                left_score = None
+                right_score = None
+                arch = None
+                
+                if session:
+                    left_score = session.get('left_brain_score')
+                    right_score = session.get('right_brain_score')
+                    arch = session.get('archetype')
+                    if arch:
+                        personas[arch] = personas.get(arch, 0) + 1
+                    
+                    if left_score is not None and right_score is not None:
+                        left_val = float(left_score)
+                        right_val = float(right_score)
+                        if left_val > right_val + 5:
+                            cognitive_styles['left_dominant'] += 1
+                        elif right_val > left_val + 5:
+                            cognitive_styles['right_dominant'] += 1
+                        else:
+                            cognitive_styles['balanced'] += 1
+                
+                # Dept aggregation
+                if dept not in depts:
+                    depts[dept] = {'total': 0, 'completed': 0, 'left_sum': 0.0, 'right_sum': 0.0, 'comp_with_scores': 0}
+                depts[dept]['total'] += 1
+                if status == 'completed':
+                    depts[dept]['completed'] += 1
+                    if left_score is not None and right_score is not None:
+                        depts[dept]['left_sum'] += float(left_score)
+                        depts[dept]['right_sum'] += float(right_score)
+                        depts[dept]['comp_with_scores'] += 1
 
+                # Location aggregation
+                if loc not in locations:
+                    locations[loc] = {'total': 0, 'completed': 0, 'left_sum': 0.0, 'right_sum': 0.0, 'comp_with_scores': 0}
+                locations[loc]['total'] += 1
+                if status == 'completed':
+                    locations[loc]['completed'] += 1
+                    if left_score is not None and right_score is not None:
+                        locations[loc]['left_sum'] += float(left_score)
+                        locations[loc]['right_sum'] += float(right_score)
+                        locations[loc]['comp_with_scores'] += 1
 
+                # Role aggregation
+                if role not in roles:
+                    roles[role] = {'total': 0, 'completed': 0, 'left_sum': 0.0, 'right_sum': 0.0, 'comp_with_scores': 0}
+                roles[role]['total'] += 1
+                if status == 'completed':
+                    roles[role]['completed'] += 1
+                    if left_score is not None and right_score is not None:
+                        roles[role]['left_sum'] += float(left_score)
+                        roles[role]['right_sum'] += float(right_score)
+                        roles[role]['comp_with_scores'] += 1
+
+            # Format averages
+            formatted_depts = []
+            for name, d in depts.items():
+                count = d['comp_with_scores']
+                avg_left = round(d['left_sum'] / count, 1) if count > 0 else 50.0
+                avg_right = round(d['right_sum'] / count, 1) if count > 0 else 50.0
+                formatted_depts.append({
+                    'name': name,
+                    'total': d['total'],
+                    'completed': d['completed'],
+                    'average_brain_balance': {'left': avg_left, 'right': avg_right}
+                })
+
+            formatted_locations = []
+            for name, l in locations.items():
+                count = l['comp_with_scores']
+                avg_left = round(l['left_sum'] / count, 1) if count > 0 else 50.0
+                avg_right = round(l['right_sum'] / count, 1) if count > 0 else 50.0
+                formatted_locations.append({
+                    'name': name,
+                    'total': l['total'],
+                    'completed': l['completed'],
+                    'average_brain_balance': {'left': avg_left, 'right': avg_right}
+                })
+
+            formatted_roles = []
+            for name, r in roles.items():
+                count = r['comp_with_scores']
+                avg_left = round(r['left_sum'] / count, 1) if count > 0 else 50.0
+                avg_right = round(r['right_sum'] / count, 1) if count > 0 else 50.0
+                formatted_roles.append({
+                    'name': name,
+                    'total': r['total'],
+                    'completed': r['completed'],
+                    'average_brain_balance': {'left': avg_left, 'right': avg_right}
+                })
+
+            return {
+                'success': True,
+                'analytics': {
+                    'total_participants': total_participants,
+                    'completed_assessments': total_completions,
+                    'department_breakdown': formatted_depts,
+                    'location_breakdown': formatted_locations,
+                    'role_distribution': formatted_roles,
+                    'persona_distribution': personas,
+                    'cognitive_profiles': cognitive_styles
+                }
+            }
+        except Exception as e:
+            logger.error(f"Failed to fetch enterprise analytics: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def save_enterprise_insight(self, org_id, category, insight_text, metadata=None):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            data = {
+                'id': str(uuid.uuid4()),
+                'organization_id': org_id,
+                'category': category,
+                'insight_text': insight_text,
+                'metadata': metadata or {},
+                'created_at': datetime.now().isoformat(),
+                'updated_at': datetime.now().isoformat()
+            }
+            try:
+                res = self.client.table('enterprise_insights').insert(data).execute()
+                if res.data:
+                    return {'success': True, 'insight_id': res.data[0]['id']}
+            except Exception as dberr:
+                logger.warning(f"Failed to write to enterprise_insights table, falling back to local file: {dberr}")
+                os.makedirs('scratch/insights', exist_ok=True)
+                filepath = f"scratch/insights/{org_id}_{category}.json"
+                with open(filepath, 'w') as f:
+                    json.dump(data, f)
+                return {'success': True, 'insight_id': data['id'], 'fallback': True}
+            
+            return {'success': False, 'error': 'Failed to save insight'}
+        except Exception as e:
+            logger.error(f"Failed to save enterprise insight: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def get_enterprise_insights(self, org_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            try:
+                res = self.client.table('enterprise_insights')\
+                    .select('*')\
+                    .eq('organization_id', org_id)\
+                    .order('created_at', desc=True)\
+                    .execute()
+                if res.data is not None:
+                    return {'success': True, 'insights': res.data}
+            except Exception as dberr:
+                logger.warning(f"Failed to query enterprise_insights table, falling back to local files: {dberr}")
+                insights = []
+                dirpath = "scratch/insights"
+                if os.path.exists(dirpath):
+                    for filename in os.listdir(dirpath):
+                        if filename.startswith(org_id) and filename.endswith('.json'):
+                            try:
+                                with open(os.path.join(dirpath, filename), 'r') as f:
+                                    insights.append(json.load(f))
+                            except Exception:
+                                continue
+                insights.sort(key=lambda x: x.get('created_at', ''), reverse=True)
+                return {'success': True, 'insights': insights, 'fallback': True}
+            
+            return {'success': True, 'insights': []}
+        except Exception as e:
+            logger.error(f"Failed to get enterprise insights: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def save_enterprise_compatibility_report(self, org_id, p1_id, p2_id, theme, score, report_json):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            data = {
+                'id': str(uuid.uuid4()),
+                'organization_id': org_id,
+                'participant1_id': p1_id,
+                'participant2_id': p2_id,
+                'theme': theme,
+                'score': score,
+                'report_json': report_json,
+                'created_at': datetime.now().isoformat(),
+                'updated_at': datetime.now().isoformat()
+            }
+            try:
+                res = self.client.table('enterprise_compatibility_reports').insert(data).execute()
+                if res.data:
+                    return {'success': True, 'report_id': res.data[0]['id']}
+            except Exception as dberr:
+                logger.warning(f"Failed to write to enterprise_compatibility_reports table, falling back to local file: {dberr}")
+                os.makedirs('scratch/compatibility', exist_ok=True)
+                sorted_ids = sorted([p1_id, p2_id])
+                filepath = f"scratch/compatibility/{org_id}_{sorted_ids[0]}_{sorted_ids[1]}.json"
+                with open(filepath, 'w') as f:
+                    json.dump(data, f)
+                return {'success': True, 'report_id': data['id'], 'fallback': True}
+                
+            return {'success': False, 'error': 'Failed to save compatibility report'}
+        except Exception as e:
+            logger.error(f"Failed to save enterprise compatibility report: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def get_latest_enterprise_compatibility_report(self, org_id, p1_id, p2_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            try:
+                res = self.client.table('enterprise_compatibility_reports')\
+                    .select('*')\
+                    .eq('organization_id', org_id)\
+                    .eq('participant1_id', p1_id)\
+                    .eq('participant2_id', p2_id)\
+                    .order('created_at', desc=True)\
+                    .limit(1)\
+                    .execute()
+                if res.data:
+                    return {'success': True, 'report': res.data[0]}
+                
+                res = self.client.table('enterprise_compatibility_reports')\
+                    .select('*')\
+                    .eq('organization_id', org_id)\
+                    .eq('participant1_id', p2_id)\
+                    .eq('participant2_id', p1_id)\
+                    .order('created_at', desc=True)\
+                    .limit(1)\
+                    .execute()
+                if res.data:
+                    return {'success': True, 'report': res.data[0]}
+                    
+            except Exception as dberr:
+                logger.warning(f"Failed to query enterprise_compatibility_reports table, falling back to local files: {dberr}")
+                sorted_ids = sorted([p1_id, p2_id])
+                filepath = f"scratch/compatibility/{org_id}_{sorted_ids[0]}_{sorted_ids[1]}.json"
+                if os.path.exists(filepath):
+                    try:
+                        with open(filepath, 'r') as f:
+                            report_data = json.load(f)
+                            return {'success': True, 'report': report_data, 'fallback': True}
+                    except Exception:
+                        pass
+            
+            return {'success': False, 'error': 'No report found'}
+        except Exception as e:
+            logger.error(f"Failed to get latest enterprise compatibility report: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def save_enterprise_role(self, org_id, title, description, requirements=None, ideal_profile=None):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            data = {
+                'id': str(uuid.uuid4()),
+                'organization_id': org_id,
+                'title': title,
+                'description': description or '',
+                'requirements': requirements or '',
+                'ideal_profile': ideal_profile or {},
+                'created_at': datetime.now().isoformat()
+            }
+            try:
+                res = self.client.table('enterprise_roles').insert(data).execute()
+                if res.data:
+                    return {'success': True, 'role_id': res.data[0]['id']}
+            except Exception as dberr:
+                logger.warning(f"Failed to write to enterprise_roles table, falling back to local file: {dberr}")
+                os.makedirs('scratch/roles', exist_ok=True)
+                filepath = f"scratch/roles/{org_id}_{data['id']}.json"
+                with open(filepath, 'w') as f:
+                    json.dump(data, f)
+                return {'success': True, 'role_id': data['id'], 'fallback': True}
+            
+            return {'success': False, 'error': 'Failed to save role'}
+        except Exception as e:
+            logger.error(f"Failed to save enterprise role: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def get_enterprise_roles(self, org_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            try:
+                res = self.client.table('enterprise_roles')\
+                    .select('*')\
+                    .eq('organization_id', org_id)\
+                    .order('created_at', desc=True)\
+                    .execute()
+                if res.data is not None:
+                    return {'success': True, 'roles': res.data}
+            except Exception as dberr:
+                logger.warning(f"Failed to query enterprise_roles table, falling back to local files: {dberr}")
+                roles = []
+                dirpath = "scratch/roles"
+                if os.path.exists(dirpath):
+                    for filename in os.listdir(dirpath):
+                        if filename.startswith(org_id) and filename.endswith('.json'):
+                            try:
+                                with open(os.path.join(dirpath, filename), 'r') as f:
+                                    roles.append(json.load(f))
+                            except Exception:
+                                continue
+                roles.sort(key=lambda x: x.get('created_at', ''), reverse=True)
+                return {'success': True, 'roles': roles, 'fallback': True}
+            
+            return {'success': True, 'roles': []}
+        except Exception as e:
+            logger.error(f"Failed to get enterprise roles: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def delete_enterprise_role(self, org_id, role_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            try:
+                res = self.client.table('enterprise_roles')\
+                    .delete()\
+                    .eq('organization_id', org_id)\
+                    .eq('id', role_id)\
+                    .execute()
+                return {'success': True}
+            except Exception as dberr:
+                logger.warning(f"Failed to delete from enterprise_roles table, falling back to local files: {dberr}")
+                filepath = f"scratch/roles/{org_id}_{role_id}.json"
+                if os.path.exists(filepath):
+                    os.remove(filepath)
+                fit_dir = "scratch/role_fits"
+                if os.path.exists(fit_dir):
+                    for filename in os.listdir(fit_dir):
+                        if filename.startswith(f"{org_id}_{role_id}_") and filename.endswith('.json'):
+                            try:
+                                os.remove(os.path.join(fit_dir, filename))
+                            except Exception:
+                                continue
+                return {'success': True, 'fallback': True}
+        except Exception as e:
+            logger.error(f"Failed to delete enterprise role: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def save_enterprise_role_fit(self, org_id, role_id, participant_id, fit_score, report_json):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            data = {
+                'id': str(uuid.uuid4()),
+                'organization_id': org_id,
+                'role_id': role_id,
+                'participant_id': participant_id,
+                'fit_score': fit_score,
+                'report_json': report_json,
+                'created_at': datetime.now().isoformat()
+            }
+            try:
+                res = self.client.table('enterprise_role_fit_reports').upsert(
+                    data, on_conflict='role_id,participant_id'
+                ).execute()
+                if res.data:
+                    return {'success': True, 'report_id': res.data[0]['id']}
+            except Exception as dberr:
+                logger.warning(f"Failed to upsert to enterprise_role_fit_reports table, falling back to local file: {dberr}")
+                os.makedirs('scratch/role_fits', exist_ok=True)
+                filepath = f"scratch/role_fits/{org_id}_{role_id}_{participant_id}.json"
+                with open(filepath, 'w') as f:
+                    json.dump(data, f)
+                return {'success': True, 'report_id': data['id'], 'fallback': True}
+            
+            return {'success': False, 'error': 'Failed to save role fit report'}
+        except Exception as e:
+            logger.error(f"Failed to save enterprise role fit report: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def get_latest_enterprise_role_fit(self, org_id, role_id, participant_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            try:
+                res = self.client.table('enterprise_role_fit_reports')\
+                    .select('*')\
+                    .eq('organization_id', org_id)\
+                    .eq('role_id', role_id)\
+                    .eq('participant_id', participant_id)\
+                    .order('created_at', desc=True)\
+                    .limit(1)\
+                    .execute()
+                if res.data:
+                    return {'success': True, 'report': res.data[0]}
+            except Exception as dberr:
+                logger.warning(f"Failed to query enterprise_role_fit_reports table, falling back to local files: {dberr}")
+                filepath = f"scratch/role_fits/{org_id}_{role_id}_{participant_id}.json"
+                if os.path.exists(filepath):
+                    try:
+                        with open(filepath, 'r') as f:
+                            report_data = json.load(f)
+                            return {'success': True, 'report': report_data, 'fallback': True}
+                    except Exception:
+                        pass
+            
+            return {'success': False, 'error': 'No role fit report found'}
+        except Exception as e:
+            logger.error(f"Failed to get latest enterprise role fit report: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def get_enterprise_role_fits(self, org_id, role_id):
+        if not self._check_client(): return {'success': False, 'error': 'Database connection failed'}
+        try:
+            try:
+                res = self.client.table('enterprise_role_fit_reports')\
+                    .select('*')\
+                    .eq('organization_id', org_id)\
+                    .eq('role_id', role_id)\
+                    .order('created_at', desc=True)\
+                    .execute()
+                if res.data is not None:
+                    return {'success': True, 'reports': res.data}
+            except Exception as dberr:
+                logger.warning(f"Failed to query enterprise_role_fit_reports table, falling back to local files: {dberr}")
+                reports = []
+                dirpath = "scratch/role_fits"
+                if os.path.exists(dirpath):
+                    prefix = f"{org_id}_{role_id}_"
+                    for filename in os.listdir(dirpath):
+                        if filename.startswith(prefix) and filename.endswith('.json'):
+                            try:
+                                with open(os.path.join(dirpath, filename), 'r') as f:
+                                    reports.append(json.load(f))
+                            except Exception:
+                                continue
+                reports.sort(key=lambda x: x.get('created_at', ''), reverse=True)
+                return {'success': True, 'reports': reports, 'fallback': True}
+            
+            return {'success': True, 'reports': []}
+        except Exception as e:
+            logger.error(f"Failed to get enterprise role fit reports: {e}")
+            return {'success': False, 'error': str(e)}
 
 # Global database instance for application-wide use
 application_database = Database()

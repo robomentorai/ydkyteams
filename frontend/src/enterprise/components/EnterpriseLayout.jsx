@@ -75,12 +75,7 @@ export const EnterpriseLayout = ({ children, title }) => {
                     <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1.5px', fontWeight: 'bold', margin: '25px 0 8px 10px' }}>Management</div>
                     <nav style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                         <NavLink to="/admin/invites" style={linkStyle}>Invite Center</NavLink>
-                        <NavLink to="/admin/reports" style={linkStyle}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span>Reports</span>
-                                <span style={{ fontSize: '0.65rem', background: 'rgba(255,255,255,0.08)', padding: '2px 6px', borderRadius: '4px', color: 'rgba(255,255,255,0.4)' }}>Soon</span>
-                            </div>
-                        </NavLink>
+                        <NavLink to="/admin/reports" style={linkStyle}>Role Fit Hub</NavLink>
                         <NavLink to="/admin/settings" style={linkStyle}>Settings</NavLink>
                     </nav>
                 </div>

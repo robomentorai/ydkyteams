@@ -1015,3 +1015,253 @@ Analyze their dynamic according to the theme and return the JSON report.
         except Exception as e:
             logger.error(f"Compatibility analysis failed: {e}")
             return {"success": False, "error": str(e)}
+
+
+class EnterpriseInsightsGenerator:
+    """Generates organizational coaching and team insights using LLM"""
+    
+    def __init__(self, provider: str = None):
+        self.config = LLMConfig()
+        self.provider = provider or LLMConfig.DEFAULT_PROVIDER
+        
+        self.openai_client = None
+        self.gemini_client = None
+        
+        if self.config.OPENAI_API_KEY:
+            from openai import OpenAI
+            self.openai_client = OpenAI(api_key=self.config.OPENAI_API_KEY)
+            
+        if self.config.GEMINI_API_KEY:
+            try:
+                import google.generativeai as genai
+                genai.configure(api_key=self.config.GEMINI_API_KEY)
+                self.gemini_client = genai.GenerativeModel(self.config.GEMINI_MODEL)
+            except Exception as e:
+                logger.error(f"Failed to init Gemini text client for Insights: {e}")
+
+    def _call_gemini_text_raw(self, system_prompt: str, user_prompt: str) -> str:
+        gemini_url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{self.config.GEMINI_MODEL}:generateContent"
+        )
+        payload = {
+            "system_instruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.7,
+                "maxOutputTokens": 8192,
+            },
+        }
+        resp = requests.post(
+            f"{gemini_url}?key={self.config.GEMINI_API_KEY}",
+            headers={"Content-Type": "application/json"},
+            json=payload,
+            timeout=120,
+        )
+        resp.raise_for_status()
+        result = resp.json()
+        return result["candidates"][0]["content"]["parts"][0]["text"]
+
+    def generate_insights(self, org_name: str, analytics_data: Dict, category: str) -> Dict:
+        import json
+        from datetime import datetime
+        
+        category_guidelines = {
+            'synergy': "Analyze team compatibility, synergy, and communication. How do left/right brain distributions affect cross-department collaboration? Highlight friction zones or superpowers.",
+            'csat': "Analyze Customer Experience & Client Fit. Who in the team displays strong empathic, communication, or emotional traits making them suitable for customer-facing, sales, or support roles?",
+            'retention': "Analyze Employee Retention & Manager Support. Give tailored management coaching tips to support the team's archetypes under pressure.",
+            'hiring': "Analyze Hiring & Staffing Suggestions. Identify cognitive gaps or imbalances in the team (e.g. too many creators, lack of detail-oriented organizers) and suggest profile types to hire next."
+        }
+        
+        guideline = category_guidelines.get(category, "Provide a comprehensive report covering Team Synergy, CSAT/Client Fit, Retention Support, and Hiring/Staffing suggestions.")
+        
+        system_prompt = f"""You are Dr. Maya Chen, a world-class B2B People Analytics consultant and organizational psychologist.
+Your role is to analyze aggregated cognitive and personality statistics of an organization's team and write executive manager coaching insights.
+
+CRITICAL RULES:
+1. Speak to the manager/admin about the workforce/team in a B2B coaching tone (e.g., "The team displays...", "To support this department...", "Managers should..."). Do NOT address individual participants directly (e.g., do NOT say "You are...", "Your brain is...").
+2. Use the actual data provided in the prompt. Refer to specific departments, locations, role counts, or persona ratios where appropriate.
+3. Structure your response as a professional markdown report. Use clear sections, bullet points, and key takeaways.
+4. Maintain a highly professional, constructive, and actionable tone.
+5. Return ONLY the markdown. Do not include JSON formatting or HTML wrappers.
+"""
+
+        user_prompt = f"""
+Organization: {org_name}
+Category: {category.upper()}
+
+Aggregated Team Analytics:
+{json.dumps(analytics_data, indent=2)}
+
+Please write the detailed report focusing on the guidelines for this category:
+{guideline}
+"""
+        try:
+            raw_content = ""
+            if self.provider == "openai" and self.openai_client:
+                response = self.openai_client.chat.completions.create(
+                    model=self.config.OPENAI_TEXT_MODEL,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt}
+                    ],
+                    temperature=0.7
+                )
+                raw_content = response.choices[0].message.content
+            elif self.provider == "gemini" and self.config.GEMINI_API_KEY:
+                raw_content = self._call_gemini_text_raw(system_prompt, user_prompt)
+            else:
+                return {"success": False, "error": "No valid LLM provider configured"}
+
+            return {
+                "success": True,
+                "provider": self.provider,
+                "insight_text": raw_content.strip(),
+                "timestamp": datetime.now().isoformat()
+            }
+        except Exception as e:
+            logger.error(f"Insights generation failed: {e}")
+            return {"success": False, "error": str(e)}
+
+
+class RoleFitAnalyzer:
+    """Handles candidate/employee fit analysis against custom role definitions using LLM"""
+    
+    def __init__(self, provider: str = None):
+        self.config = LLMConfig()
+        self.provider = provider or LLMConfig.DEFAULT_PROVIDER
+        
+        self.openai_client = None
+        self.gemini_client = None
+        
+        if self.config.OPENAI_API_KEY:
+            from openai import OpenAI
+            self.openai_client = OpenAI(api_key=self.config.OPENAI_API_KEY)
+            
+        if self.config.GEMINI_API_KEY:
+            try:
+                import google.generativeai as genai
+                genai.configure(api_key=self.config.GEMINI_API_KEY)
+                self.gemini_client = genai.GenerativeModel(self.config.GEMINI_MODEL)
+            except Exception as e:
+                logger.error(f"Failed to init Gemini text client for RoleFit: {e}")
+
+    def _call_gemini_text(self, system_prompt: str, user_prompt: str) -> str:
+        gemini_url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{self.config.GEMINI_MODEL}:generateContent"
+        )
+        payload = {
+            "system_instruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.7,
+                "maxOutputTokens": 8192,
+                "responseMimeType": "application/json",
+            },
+        }
+        resp = requests.post(
+            f"{gemini_url}?key={self.config.GEMINI_API_KEY}",
+            headers={"Content-Type": "application/json"},
+            json=payload,
+            timeout=120,
+        )
+        resp.raise_for_status()
+        result = resp.json()
+        return result["candidates"][0]["content"]["parts"][0]["text"]
+
+    def analyze_fit(self, participant_profile: Dict, role_details: Dict) -> Dict:
+        """
+        Runs fit analysis between a participant's profile and a role description.
+        """
+        import json
+        from datetime import datetime
+        logger.info(f"=== ANALYZING ROLE FIT ({self.provider}) - Role: {role_details.get('title')} ===")
+
+        system_prompt = """You are Dr. Maya Chen, an expert B2B organizational psychologist.
+Your role is to evaluate how well a candidate's or employee's cognitive assessment profile matches the requirements of a specific organizational role.
+
+You must return a valid JSON object matching the following structure:
+{
+  "fit_score": 85, // Integer from 0 to 100 representing suitability
+  "summary": "Short explanation of the candidate's fit.",
+  "strengths": [
+    "List of 2-3 key cognitive alignments with the role"
+  ],
+  "challenges": [
+    "List of 1-2 potential friction points or mismatch warnings"
+  ],
+  "coaching_tips": [
+    "List of 2-3 actionable guidelines for managers to support this person in this role"
+  ]
+}
+
+CRITICAL RULES:
+1. Ground your analysis in the archetype, character card traits, and brain dominance score of the participant.
+2. Be objective, realistic, and construct warnings if there is a severe gap.
+3. Return ONLY the JSON object. Do not include markdown wraps or backticks in the response.
+"""
+
+        user_prompt = f"""
+ROLE DETAILS:
+Title: {role_details.get('title')}
+Description: {role_details.get('description')}
+Requirements: {role_details.get('requirements')}
+
+PARTICIPANT COGNITIVE PROFILE:
+Name: {participant_profile.get('name')}
+Role: {participant_profile.get('role_title')}
+Archetype: {participant_profile.get('archetype', 'Unknown')}
+Left Brain Logic %: {participant_profile.get('left_percentage', 50)}
+Right Brain Creative %: {participant_profile.get('right_percentage', 50)}
+Dominance: {participant_profile.get('dominance', 'Balanced')}
+Character Card Details: {json.dumps(participant_profile.get('character_card', {}))}
+"""
+
+        try:
+            raw_content = ""
+            if self.provider == "openai" and self.openai_client:
+                response = self.openai_client.chat.completions.create(
+                    model=self.config.OPENAI_TEXT_MODEL,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt}
+                    ],
+                    response_format={"type": "json_object"},
+                    temperature=0.7
+                )
+                raw_content = response.choices[0].message.content
+            elif self.provider == "gemini" and self.config.GEMINI_API_KEY:
+                raw_content = self._call_gemini_text(system_prompt, user_prompt)
+            else:
+                mock_score = 75
+                if "cashier" in role_details.get('title', '').lower() and "creator" in participant_profile.get('archetype', '').lower():
+                    mock_score = 50
+                return {
+                    "success": True,
+                    "fit_score": mock_score,
+                    "summary": f"Basic analysis completed without LLM: {participant_profile.get('name')} shows moderate alignment.",
+                    "strengths": ["Adaptable cognitive capabilities", "Strong foundational traits"],
+                    "challenges": ["Potential alignment gap with specialized tasks"],
+                    "coaching_tips": ["Provide step-by-step guidance", "Encourage regular check-ins"],
+                    "fallback": True
+                }
+
+            res_dict = json.loads(raw_content.strip())
+            return {
+                "success": True,
+                "fit_score": res_dict.get("fit_score", 70),
+                "summary": res_dict.get("summary", ""),
+                "strengths": res_dict.get("strengths", []),
+                "challenges": res_dict.get("challenges", []),
+                "coaching_tips": res_dict.get("coaching_tips", []),
+                "timestamp": datetime.now().isoformat()
+            }
+        except Exception as e:
+            logger.error(f"Role fit analysis failed: {e}")
+            return {
+                "success": False,
+                "error": str(e)
+            }
+
+
